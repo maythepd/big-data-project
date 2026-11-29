@@ -105,6 +105,8 @@ The Spark step needs an 8 GB driver for two years of data (`DRIVER_MEMORY=8g`). 
 
 The outputs go to `openaq_lake_hist/gold/ml/<run>/` (`forecast`, `warning`, `backtest`, `warning_backtest`, `recent`, `features`, `metrics.json`, `comparison.json`) and the Spark models to `openaq_lake_hist/models/<run>/`.
 
+A copy of the trained Spark models of run `ml_hist_2y` (4 MB), with its `metrics.json` and `comparison.json`, is kept in the repository under [models/ml_hist_2y/](../models/ml_hist_2y/). Load one with `GBTRegressionModel.load("models/ml_hist_2y/vn_forecast")` or `RandomForestClassificationModel.load("models/ml_hist_2y/vn_risk")`. The XGBoost and LSTM models are not saved: `compare_models.py` retrains them in under a minute.
+
 Tests: `tests/test_ml_scoring.py` (no Spark) and `tests/test_ml_features.py` (in the `spark-lake` container).
 
 ## Limits
