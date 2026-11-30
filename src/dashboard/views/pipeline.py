@@ -32,16 +32,17 @@ def render():
         return
     nums = {r["stage"]: r["numbers"] for _, r in runs.iterrows()}
     silver = nums.get("Silver v1.2", {})
-    gold1 = nums.get("Gold lượt 1 (station_hourly)", {})
-    gold2 = nums.get("Gold lượt 2 (AQI, bảng ngày)", {})
+    # Gold has several runs (2020-11.. rebuilt with WAQI / OpenWeather): totals from the per-month table,
+    # where each month already comes from its latest run
+    gold = monthly[["station_hours", "station_hourly_aqi", "station_daily_aqi"]].fillna(0).sum()
 
     k = st.columns(5)
     k[0].metric("Dòng compact (đầu vào Silver)", fmt(silver.get("compact_rows", 0)))
     k[1].metric("Dòng Silver", fmt(silver.get("silver_rows", 0)),
                 help=f"Đã loại {fmt(silver.get('dedup_removed', 0))} dòng trùng")
-    k[2].metric("Gold station_hourly", fmt(gold1.get("station_hours", 0)))
-    k[3].metric("Gold AQI giờ", fmt(gold2.get("station_hourly_aqi", 0)),
-                help=f"AQI ngày: {fmt(gold2.get('station_daily_aqi', 0))}")
+    k[2].metric("Gold station_hourly", fmt(gold["station_hours"]))
+    k[3].metric("Gold AQI giờ", fmt(gold["station_hourly_aqi"]),
+                help=f"AQI ngày: {fmt(gold['station_daily_aqi'])}")
     sizes = coll_sizes()
     k[4].metric("Document trong MongoDB", fmt(sizes["documents"].sum()) if len(sizes) else "—")
 
@@ -50,6 +51,29 @@ def render():
     tab["ok"] = tab["ok"].map({True: "Đạt", False: "Không đạt", None: "—"})
     tab.columns = ["Bước", "Run", "Kiểm định", "Xong lúc (UTC)"]
     st.dataframe(tab, hide_index=True, use_container_width=True)
+
+    # ---- Vietnam Gold hours by source (WAQI / OpenWeather fill the hours OpenAQ lacks)
+    has = monthly["source_station_hours"].fillna(0) > 0 if "source_station_hours" in monthly else []
+    src = monthly[has] if len(has) else monthly.iloc[:0]
+    if len(src):
+        st.subheader("Việt Nam: trạm-giờ trong Gold theo nguồn")
+        first = pd.to_datetime(src["month"]).min()
+        v = monthly[pd.to_datetime(monthly["month"]) >= first].fillna(0)
+        parts = {"OpenAQ (đo thật)": v["vn_station_hours"] - v["source_station_hours"],
+                 "WAQI": v["source_station_hours"] - v["openweather_station_hours"],
+                 "OpenWeather (mô hình)": v["openweather_station_hours"]}
+        fig = go.Figure()
+        for (name, y), color in zip(parts.items(), [SERIES[0], SERIES[2], SERIES[3]]):
+            fig.add_trace(go.Bar(x=pd.to_datetime(v["month"]), y=y, name=name, marker_color=color,
+                                 marker_line_width=0,
+                                 hovertemplate="%{x|%m/%Y}: %{y:,.0f}<extra>" + name + "</extra>"))
+        style(fig, height=300, barmode="stack", bargap=0.1, legend=dict(orientation="h", y=1.15),
+              yaxis_title="Trạm-giờ")
+        st.plotly_chart(fig, use_container_width=True)
+        tot = {k: float(y.sum()) for k, y in parts.items()}
+        st.caption(f"OpenWeather chỉ lấp khoảng trống ≤ 6 giờ giữa hai giờ có OpenAQ "
+                   f"({tot['OpenWeather (mô hình)'] / max(sum(tot.values()), 1):.1%} số trạm-giờ VN); "
+                   f"WAQI dùng trạm trong bán kính 2 km hoặc trạm riêng. Giá trị OpenWeather chưa hiệu chỉnh.")
 
     # ---- Silver quality over time
     monthly["month"] = pd.to_datetime(monthly["month"])

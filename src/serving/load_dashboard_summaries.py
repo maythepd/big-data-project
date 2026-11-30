@@ -23,9 +23,22 @@ if __package__ in (None, ""):
 from src.common.config import DIM_DIR, LAKE, MONGO_DB, mongo_uri
 
 REPORTS = LAKE / "reports"
-RUNS = {"silver_validation": "silver_v1_2_01_validation", "gold_hourly": "gold_v1_01",
-        "gold_aqi_daily": "gold_aqi_daily_v1_01", "gold_validation": "gold_v1_01_validation",
-        "mongo_load": "mongo_load_v1_01"}
+# runs per step, oldest first: for the same month a later run wins
+# (gold_*_v1_1_02 rebuilt 2020-11..2026-11 with the WAQI / OpenWeather sources)
+RUNS = {"silver_validation": "silver_v1_2_02_validation",
+        "gold_hourly": ["gold_v1_01", "gold_v1_1_02"],
+        "gold_aqi_daily": ["gold_aqi_daily_v1_01", "gold_aqi_daily_v1_1_02"],
+        "gold_validation": ["gold_v1_01_validation", "gold_v1_1_02_validation"],
+        "mongo_load": ["mongo_load_v1_01", "mongo_reload_gold_with_sources_01"]}
+
+
+def done_markers(key):
+    """{month: done marker} over the runs of a step, a later run replacing an earlier one."""
+    out = {}
+    for run in RUNS[key]:
+        for f in sorted((REPORTS / run / "done").iterdir()):
+            out[f.name] = read_json(f)
+    return out
 
 
 def read_json(path):
@@ -86,15 +99,15 @@ def pm25_monthly():
 
 def pipeline_monthly():
     docs = {}
-    for f in (REPORTS / RUNS["gold_hourly"] / "done").iterdir():
-        d = read_json(f)
-        docs[f.name] = {"month": datetime(int(f.name[:4]), int(f.name[5:]), 1), "silver_rows": d["rows"],
+    for name, d in done_markers("gold_hourly").items():
+        docs[name] = {"month": datetime(int(name[:4]), int(name[5:]), 1), "silver_rows": d["rows"],
                         **{k: d[k] for k in ("valid", "suspect_allowed", "suspect_excluded", "invalid",
                                              "station_hours", "vn_station_hours")},
+                        # Vietnam hours filled by WAQI / OpenWeather (runs with the sources only)
+                        **{k: d.get(k, 0) for k in ("source_station_hours", "openweather_station_hours")},
                         "seconds_gold_hourly": d.get("seconds")}
-    for f in (REPORTS / RUNS["gold_aqi_daily"] / "done").iterdir():
-        d = read_json(f)
-        docs.setdefault(f.name, {"month": datetime(int(f.name[:4]), int(f.name[5:]), 1)}).update(
+    for name, d in done_markers("gold_aqi_daily").items():
+        docs.setdefault(name, {"month": datetime(int(name[:4]), int(name[5:]), 1)}).update(
             {k: d.get(k) for k in ("station_hourly_aqi", "station_daily", "station_daily_valid",
                                    "station_daily_aqi")}, seconds_gold_aqi_daily=d.get("seconds"))
     return sorted(docs.values(), key=lambda d: d["month"])
@@ -117,39 +130,44 @@ def pipeline_runs(db):
                     "numbers": {"compact_rows": rec["compact_rows"], "silver_rows": rec["silver"],
                                 "dedup_removed": rec["dedup_removed"], "quarantine": rec["quarantine"],
                                 **{f"status_{k}": v for k, v in sv["status_totals"].items()}}})
-    for stage, key in [("Gold lượt 1 (station_hourly)", "gold_hourly"),
-                       ("Gold lượt 2 (AQI, bảng ngày)", "gold_aqi_daily")]:
-        run = read_json(REPORTS / RUNS[key] / "run.json") or {}
-        done = [read_json(f) for f in (REPORTS / RUNS[key] / "done").iterdir()]
+    for stage, key, run_id in [(s, k, r) for s, k in [("Gold lượt 1 (station_hourly)", "gold_hourly"),
+                                                      ("Gold lượt 2 (AQI, bảng ngày)", "gold_aqi_daily")]
+                               for r in RUNS[k]]:
+        run = read_json(REPORTS / run_id / "run.json") or {}
+        done = [read_json(f) for f in (REPORTS / run_id / "done").iterdir()]
         sums = {}
         for d in done:
             for k, v in d.items():
                 if isinstance(v, (int, float)) and not isinstance(v, bool):
                     sums[k] = sums.get(k, 0) + v
-        out.append({"stage": stage, "run_id": RUNS[key], "ok": run.get("status") == "complete",
+        out.append({"stage": stage, "run_id": run_id, "ok": run.get("status") == "complete",
                     "finished_utc": run.get("finished_utc"), "months": len(done),
                     "numbers": {k: (round(v / 3600, 2) if k.startswith("seconds") else int(v))
                                 for k, v in sums.items()}})
-    gv = read_json(REPORTS / RUNS["gold_validation"] / "checks.json")
-    if gv:
+    for run_id in RUNS["gold_validation"]:
+        gv = read_json(REPORTS / run_id / "checks.json")
+        if not gv:
+            continue
         months = list(gv["months"].values()) if isinstance(gv["months"], dict) else gv["months"]
-        out.append({"stage": "Kiểm định Gold", "run_id": RUNS["gold_validation"], "ok": gv["ok"],
+        out.append({"stage": "Kiểm định Gold", "run_id": run_id, "ok": gv["ok"],
                     "finished_utc": gv.get("checked_utc"), "months": len(months),
                     "numbers": {k: sum(m[k] for m in months)
                                 for k in ("rows", "n_readings", "silver_usable_rows", "outside_month",
                                           "mean_outside_min_max", "null_mean")}})
-    mr = read_json(REPORTS / RUNS["mongo_load"] / "run.json")
-    if mr:
+    for run_id in RUNS["mongo_load"]:
+        mr = read_json(REPORTS / run_id / "run.json")
+        if not mr:
+            continue
         out.append({"stage": "Nạp MongoDB", "run_id": mr["run_id"], "ok": mr.get("ok"),
                     "finished_utc": mr.get("finished_utc"),
                     "numbers": {"seconds_load": mr.get("seconds_load"),
                                 **{f"docs_{n}": c.get("documents") for n, c in mr.get("collections", {}).items()},
                                 **{f"disk_bytes_{n}": c["stats"].get("storageSize")
                                    for n, c in mr.get("collections", {}).items()}}})
-    bench = read_json(REPORTS / RUNS["mongo_load"] / "bench.json")
+    bench = read_json(REPORTS / RUNS["mongo_load"][0] / "bench.json")
     if bench:
         g = bench["global_month_timeseries"]
-        out.append({"stage": "Đo nạp 1 tháng toàn cầu theo giờ", "run_id": RUNS["mongo_load"], "ok": True,
+        out.append({"stage": "Đo nạp 1 tháng toàn cầu theo giờ", "run_id": RUNS["mongo_load"][0], "ok": True,
                     "numbers": {"rows": g["rows"], "seconds": g["seconds"], "docs_per_second": g["docs_per_second"],
                                 "parquet_bytes": g["parquet_bytes"], "mongo_disk_bytes": g["stats"]["storageSize"],
                                 "regular_vn_disk_index_bytes": bench["vn_regular"]["stats"]["storageSize"]
@@ -162,16 +180,14 @@ def pipeline_runs(db):
 
 
 def collection_stats(db):
-    """Size and document count per collection, computed once here (counting is slow)."""
-    load = (read_json(REPORTS / RUNS["mongo_load"] / "run.json") or {}).get("collections", {})
+    """Size and document count per collection, computed once here."""
     out = []
     for name in ["station_daily", "station_hourly", "station_aqi_hourly", "station_daily_aqi",
                  "stations", "locations", "latest_readings"]:
         if name not in db.list_collection_names():
             continue
         s = next(db[name].aggregate([{"$collStats": {"storageStats": {}}}]))["storageStats"]
-        docs = load.get(name, {}).get("documents")
-        out.append({"collection": name, "documents": docs if docs is not None else db[name].count_documents({}),
+        out.append({"collection": name, "documents": db[name].estimated_document_count(),   # exact here, ~45 s
                     "bson_mb": (s.get("size") or 0) / 1e6, "disk_mb": (s.get("storageSize") or 0) / 1e6,
                     "index_mb": (s.get("totalIndexSize") or 0) / 1e6, "time_series": "timeseries" in s})
     return out
@@ -179,7 +195,7 @@ def collection_stats(db):
 
 def time_range():
     """First and last day of the Gold daily tables (partition months)."""
-    months = sorted(f.name for f in (REPORTS / RUNS["gold_aqi_daily"] / "done").iterdir())
+    months = sorted(m for m in done_markers("gold_aqi_daily") if m[:4].isdigit())
     y, m = int(months[-1][:4]), int(months[-1][5:])
     last = datetime(y + (m == 12), m % 12 + 1, 1)
     return datetime(int(months[0][:4]), int(months[0][5:]), 1), last
