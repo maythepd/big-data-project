@@ -202,12 +202,20 @@ def coll_stats(db, name):
 
 
 def load_stations(db):
-    """VN station catalogue (data/dim/openaq_locations.parquet) with GeoJSON points."""
+    """VN stations with GeoJSON points: the OpenAQ catalogue plus the virtual WAQI stations of Gold."""
     t = pq.read_table(DIM_DIR / "openaq_locations.parquet").to_pylist()
     docs = [{"_id": int(r["station_id"]), "name": r["name"], "locality": r["locality"],
              "provider": r["provider"], "timezone": r["timezone"], "is_mobile": r["is_mobile"],
              "location": {"type": "Point", "coordinates": [r["lon"], r["lat"]]}}
             for r in t if r["lat"] is not None and r["lon"] is not None]
+    # WAQI stations with no OpenAQ location near them have their own (negative) id in Gold;
+    # OpenWeather grid points stay out of Gold (gold_rules sources.openweather_virtual: false)
+    xref = GOLD / "dim_station_xref.parquet"
+    if xref.exists():
+        docs += [{"_id": int(r["location_id"]), "name": r["location_name"], "locality": None,
+                  "provider": "WAQI", "timezone": "Asia/Ho_Chi_Minh", "is_mobile": False, "virtual": True,
+                  "location": {"type": "Point", "coordinates": [r["lon"], r["lat"]]}}
+                 for r in pq.read_table(xref).to_pylist() if r["is_virtual"] and r["source"] == "waqi"]
     db.stations.drop()
     db.stations.insert_many(docs)
     db.stations.create_index([("location", GEOSPHERE)])

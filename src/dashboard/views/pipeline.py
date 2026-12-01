@@ -32,16 +32,17 @@ def render():
         return
     nums = {r["stage"]: r["numbers"] for _, r in runs.iterrows()}
     silver = nums.get("Silver v1.2", {})
-    gold1 = nums.get("Gold lượt 1 (station_hourly)", {})
-    gold2 = nums.get("Gold lượt 2 (AQI, bảng ngày)", {})
+    # Gold has several runs (2020-11.. rebuilt with WAQI / OpenWeather): totals from the per-month table,
+    # where each month already comes from its latest run
+    gold = monthly[["station_hours", "station_hourly_aqi", "station_daily_aqi"]].fillna(0).sum()
 
     k = st.columns(5)
     k[0].metric("Dòng compact (đầu vào Silver)", fmt(silver.get("compact_rows", 0)))
     k[1].metric("Dòng Silver", fmt(silver.get("silver_rows", 0)),
                 help=f"Đã loại {fmt(silver.get('dedup_removed', 0))} dòng trùng")
-    k[2].metric("Gold station_hourly", fmt(gold1.get("station_hours", 0)))
-    k[3].metric("Gold AQI giờ", fmt(gold2.get("station_hourly_aqi", 0)),
-                help=f"AQI ngày: {fmt(gold2.get('station_daily_aqi', 0))}")
+    k[2].metric("Gold station_hourly", fmt(gold["station_hours"]))
+    k[3].metric("Gold AQI giờ", fmt(gold["station_hourly_aqi"]),
+                help=f"AQI ngày: {fmt(gold['station_daily_aqi'])}")
     sizes = coll_sizes()
     k[4].metric("Document trong MongoDB", fmt(sizes["documents"].sum()) if len(sizes) else "—")
 
@@ -50,6 +51,29 @@ def render():
     tab["ok"] = tab["ok"].map({True: "Đạt", False: "Không đạt", None: "—"})
     tab.columns = ["Bước", "Run", "Kiểm định", "Xong lúc (UTC)"]
     st.dataframe(tab, hide_index=True, use_container_width=True)
+
+    # ---- Vietnam Gold hours by source (WAQI / OpenWeather fill the hours OpenAQ lacks)
+    has = monthly["source_station_hours"].fillna(0) > 0 if "source_station_hours" in monthly else []
+    src = monthly[has] if len(has) else monthly.iloc[:0]
+    if len(src):
+        st.subheader("Việt Nam: trạm-giờ trong Gold theo nguồn")
+        first = pd.to_datetime(src["month"]).min()
+        v = monthly[pd.to_datetime(monthly["month"]) >= first].fillna(0)
+        parts = {"OpenAQ (đo thật)": v["vn_station_hours"] - v["source_station_hours"],
+                 "WAQI": v["source_station_hours"] - v["openweather_station_hours"],
+                 "OpenWeather (mô hình)": v["openweather_station_hours"]}
+        fig = go.Figure()
+        for (name, y), color in zip(parts.items(), [SERIES[0], SERIES[2], SERIES[3]]):
+            fig.add_trace(go.Bar(x=pd.to_datetime(v["month"]), y=y, name=name, marker_color=color,
+                                 marker_line_width=0,
+                                 hovertemplate="%{x|%m/%Y}: %{y:,.0f}<extra>" + name + "</extra>"))
+        style(fig, height=300, barmode="stack", bargap=0.1, legend=dict(orientation="h", y=1.15),
+              yaxis_title="Trạm-giờ")
+        st.plotly_chart(fig, use_container_width=True)
+        tot = {k: float(y.sum()) for k, y in parts.items()}
+        st.caption(f"OpenWeather chỉ lấp khoảng trống ≤ 6 giờ giữa hai giờ có OpenAQ "
+                   f"({tot['OpenWeather (mô hình)'] / max(sum(tot.values()), 1):.1%} số trạm-giờ VN); "
+                   f"WAQI dùng trạm trong bán kính 2 km hoặc trạm riêng. Giá trị OpenWeather chưa hiệu chỉnh.")
 
     # ---- Silver quality over time
     monthly["month"] = pd.to_datetime(monthly["month"])
@@ -98,6 +122,8 @@ def render():
         style(fig, height=200, yaxis_title="Trạm-giờ")
         st.plotly_chart(fig, use_container_width=True)
 
+    late_data_section()
+
     st.subheader("MongoDB serving")
     if len(sizes):
         s = sizes.copy()
@@ -115,3 +141,68 @@ def render():
         c[2].metric("Parquet → Mongo trên đĩa", f"{bench['parquet_bytes'] / 1e6:.0f} → {bench['mongo_disk_bytes'] / 1e6:.0f} MB")
         c[3].metric("Thường → time series (VN giờ)",
                     f"{bench['regular_vn_disk_index_bytes'] / 1e6:.1f} → {bench['timeseries_vn_disk_index_bytes'] / 1e6:.1f} MB")
+
+
+ARCHIVE_STATUS = {"late_new": ("File đến muộn (ngày đã có)", SERIES[3]), "changed": ("File bị ghi lại", SERIES[2]),
+                  "new_day": ("Ngày mới", SERIES[0])}
+LAYER_VI = {"near_silver": "Near-Silver", "silver": "Silver", "silver_quarantine": "Silver quarantine",
+            "gold_hourly": "Gold giờ", "aqi_hourly": "AQI giờ", "daily": "Bảng ngày", "daily_aqi": "AQI ngày"}
+
+
+def late_data_section():
+    """Late-arriving data, versions of the lake's months, MongoDB backups (gói D + F)."""
+    late = collection("late_data")
+    versions = collection("data_versions")
+    backups = collection("mongo_backups")
+    if late.empty and versions.empty and backups.empty:
+        return
+    st.subheader("Dữ liệu đến muộn & phiên bản")
+    summary = late[late["kind"] == "archive_summary"] if len(late) else late
+    if len(summary):
+        a = summary.iloc[0]
+        stream = late[late["kind"] == "stream_source"].set_index("source") if "source" in late else pd.DataFrame()
+        c = st.columns(4)
+        c[0].metric("Độ trễ file S3 (p50)", f"{a['lateness_hours']['p50']:.0f} giờ",
+                    help="Từ cuối ngày UTC của file tới lúc OpenAQ ghi bản cuối (LastModified)")
+        c[1].metric("Độ trễ file S3 (p95)", f"{a['lateness_hours']['p95']:.0f} giờ")
+        sc = a["status_counts"]
+        c[2].metric("File đến muộn / bị ghi lại", f"{sc['late_new'] + sc['changed']:,}".replace(",", "."),
+                    help=f"so với lần liệt kê {str(a['previous_listed_utc'])[:16]} UTC; ngày mới: {sc['new_day']:,}")
+        if "openaq" in stream.index:
+            c[3].metric("Stream OpenAQ: trễ p95", f"{stream.loc['openaq', 'lag_hours']['p95']:.1f} giờ",
+                        help="ingested_at − event_time của bản tin Kafka")
+        months = late[late["kind"] == "archive_month"].sort_values("month")
+        fig = go.Figure()
+        for k, (name, color) in ARCHIVE_STATUS.items():
+            fig.add_trace(go.Bar(x=pd.to_datetime(months["month"]), y=months[k], name=name, marker_color=color,
+                                 marker_line_width=0, hovertemplate="%{x|%m/%Y}: %{y:,} file<extra>" + name + "</extra>"))
+        style(fig, height=260, barmode="stack", legend=dict(orientation="h", y=1.2), yaxis_title="File S3",
+              xaxis=dict(dtick="M1", tickformat="%m/%Y"))
+        st.plotly_chart(fig, use_container_width=True)
+    plan = late[late["kind"] == "plan"] if len(late) else late
+    if len(plan):
+        layers = plan.iloc[0]["layers"]
+        st.caption("Build lại tăng dần (chỉ tháng bị ảnh hưởng): " + "; ".join(
+            f"{k}: {', '.join(v) or '—'}" for k, v in layers.items()))
+    if len(versions):
+        cur = versions.sort_values("version").groupby(["layer", "month"]).tail(1)
+        prev = versions.set_index(["layer", "month", "version"])["rows"]
+        cur = cur[cur["version"] > 1].copy()
+        if len(cur):
+            cur["Δ dòng"] = [r["rows"] - prev.get((r["layer"], r["month"], r["parent"]), r["rows"])
+                             if r["parent"] else 0 for _, r in cur.iterrows()]
+            t = cur.assign(layer=cur["layer"].map(LAYER_VI))[["layer", "month", "version", "action", "run_id",
+                                                               "rows", "Δ dòng"]]
+            t.columns = ["Tầng", "Tháng", "Version", "Loại", "Run", "Dòng", "Δ dòng"]
+            st.dataframe(t.sort_values(["Tháng", "Tầng"]), hide_index=True, use_container_width=True)
+            st.caption("Bản cũ của mỗi tháng giữ bằng hardlink trong `_versions/`; quay lại bằng "
+                       "`lake_versions.py restore` hoặc `rollback-run`.")
+    if len(backups):
+        b = backups.sort_values("backup").iloc[-1]
+        c = st.columns(4)
+        c[0].metric("Backup MongoDB gần nhất", str(b["backup"])[:16].replace("T", " "))
+        c[1].metric("Dung lượng / thời gian dump", f"{b['archive_bytes'] / 1e9:.1f} GB · {b['dump_seconds'] / 60:.0f} phút")
+        ok = b.get("drill_ok")
+        c[2].metric("Thử khôi phục", "Đạt" if ok else ("Không đạt" if ok is False else "Chưa thử"))
+        if pd.notna(b.get("rto_seconds")):
+            c[3].metric("RTO (khôi phục dữ liệu)", f"{b['rto_seconds'] / 60:.0f} phút")
