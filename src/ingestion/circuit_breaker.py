@@ -1,8 +1,8 @@
 """Circuit breaker for the producers' API calls.
 
 Without it, an API that is down costs every station of every cycle a full request timeout
-(30 s): 62 OpenAQ stations keep one cycle busy for ~31 min, all of it spent calling an API that
-cannot answer. The breaker counts consecutive failures of one API:
+(30 s): the 223 OpenWeather stations keep one cycle busy for ~112 min, all of it spent calling an
+API that cannot answer. The breaker counts consecutive failures of one API:
 
   closed     calls go through; `failure_threshold` failures in a row open it
   open       calls are refused at once (CircuitOpen) for `reset_seconds`

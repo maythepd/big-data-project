@@ -13,9 +13,11 @@ station.
 - **One missing dependency found.** `tests/test_autoscale.py` (branch `feat/forecast-autoscale`)
   reaches `import jsonschema`, which was only installed in `docker/producer/Dockerfile`. It is now
   in `requirements-dev.txt` (same version, 4.23.0), so CI will not break when that branch is merged.
-- **Circuit breaker.** When an API is down, a producer cycle used to wait 30 s per station: about
-  31 min for the 62 OpenAQ stations, all spent on an API that cannot answer. With the breaker the
-  cycle makes **5 calls**, refuses the other 57 at once, and tries the API again 60 s later.
+- **Circuit breaker.** When an API is down, a producer cycle used to wait 30 s per station. With
+  the breaker the cycle makes **5 calls** and refuses the rest at once. Measured against the real
+  APIs, with the API host made unreachable:
+  - OpenWeather (223 stations): 150 s instead of about 112 min.
+  - OpenAQ (6 stations): 150 s instead of 180 s.
 
 ## CI
 
@@ -68,7 +70,7 @@ Settings are class attributes of `BaseProducer` (`breaker_failures = 5`, `breake
 and can be changed per producer. Each cycle's log line ends with the breaker state and its
 counters (`calls`, `refused`, `failures`, `opened`).
 
-### Results
+### Unit tests
 
 | Test | Result |
 |---|---|
@@ -77,13 +79,42 @@ counters (`calls`, `refused`, `failures`, `opened`).
 | Five 404s, then two 503s (threshold 2) | stays closed on the 404s, opens on the 503s |
 | One cycle of 62 stations against an API that always times out | **5 API calls, 57 refused** (before: 62 timeouts) |
 
+### Against the real APIs
+
+`src/chaos/breaker_live.py` runs a producer's cycles (`run_once`) against the real API and Kafka.
+
+- **The outage.** For the cycles marked "down", the API host resolves to `192.0.2.1` inside the
+  process. That is a TEST-NET address that never answers, so each request hangs until its 30 s
+  timeout, as when the API does not respond.
+- **Cycles.** There are 120 s between cycles; production waits 600–3,600 s.
+
+| Cycle | API | OpenWeather, 223 stations, breaker on | OpenAQ, 6 stations, breaker on | OpenAQ, 6 stations, breaker off |
+|---|---|---|---|---|
+| 1 | up | 223 s, 223 calls, 1,784 readings | 5.4 s, 6 calls, 35 readings | 5.8 s, 6 calls |
+| 2 | down | **150 s**: 5 timeouts, 218 refused | **150 s**: 5 timeouts, 1 refused | **180 s**: 6 timeouts |
+| 3 | down | 30 s: 1 trial call, 222 refused | 30 s: 1 trial call, 5 refused | |
+| 4 | down | | 30 s: 1 trial call, 5 refused | |
+| next | up again | first call succeeds at once | refused for 120 s more, then 6/6 calls succeed | |
+
+- **Without the breaker,** every station waits for its timeout. A down cycle of OpenWeather
+  therefore takes 223 × 30 s ≈ 112 min, longer than its 1-hour polling interval. The breaker
+  matters most for producers with many stations.
+- **Recovery has a cost.** The wait doubles after each failed trial (60 → 120 → 240 s), so after a
+  long outage the producer may skip one more cycle once the API is back. In the OpenAQ run it
+  waited 120 s more. With production intervals of 600 s or more, the wait has usually passed by
+  the next cycle; it is capped at 30 min.
+- **Not tested:** HTTP 5xx from the real API, which cannot be provoked from here.
+
+```bash
+python src/chaos/breaker_live.py --run-id breaker_live_ow_on --source openweather --plan up:1,down:2,up:2
+# -> LAKE/reports/<run>/breaker.json: one entry per cycle and per API call
+```
+
 ## Not done yet
 
-- The breaker has not been run against the real APIs and Kafka (needs the streaming stack; planned
-  together with the stream windowing work).
 - The circuit breaker covers API calls only. Kafka sends already retry: a reading that Kafka did
   not acknowledge is sent again in the next cycle.
-- CI has not run on GitHub yet (it starts with the first push of this branch).
+- CI runs on GitHub from the first push of this branch; its runs were not checked from here.
 
 ## Files
 
@@ -94,3 +125,4 @@ counters (`calls`, `refused`, `failures`, `opened`).
 | `src/ingestion/circuit_breaker.py` (new) | `CircuitBreaker`, `CircuitOpen`, `is_outage` |
 | `src/ingestion/base_producer.py` (changed) | one breaker per producer, used by `safe_get`; state in the cycle log |
 | `tests/test_circuit_breaker.py` (new) | 4 tests, no network, no Kafka |
+| `src/chaos/breaker_live.py` (new) | producer cycles against the real API with an outage in the middle |
