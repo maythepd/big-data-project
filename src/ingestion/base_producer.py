@@ -9,6 +9,7 @@ import requests
 from kafka import KafkaProducer
 from kafka.serializer import DefaultSerializer, JsonSerializer
 from src.common.config import KAFKA_BOOTSTRAP_SERVERS, TOPIC_NAME
+from src.ingestion.circuit_breaker import CircuitBreaker, CircuitOpen
 
 
 class RateLimiter:
@@ -43,10 +44,13 @@ class BaseProducer:
     poll_seconds = 600               # time between cycles
     min_interval = 1.0               # seconds between API requests
     max_age = timedelta(days=1)      # skip readings older than this
+    breaker_failures = 5             # consecutive API outages (timeout, connection, 5xx) that open the breaker
+    breaker_reset = 60               # seconds the breaker stays open (doubled on each failed trial)
 
     def __init__(self, dry_run=False):
         self.log = logging.getLogger(self.source)
         self.api = RateLimiter(self.min_interval)
+        self.breaker = CircuitBreaker(self.source, self.breaker_failures, self.breaker_reset)
         self.dry_run = dry_run
         self.last_seen = {}          # (source, sensor/station identity, parameter) -> last timestamp
         self.producer = None if dry_run else KafkaProducer(
@@ -61,10 +65,13 @@ class BaseProducer:
         raise NotImplementedError
 
     def safe_get(self, url, **kwargs):
-        """GET through the rate limiter; logs and returns None on failure so one bad
-        station doesn't stop the whole cycle."""
+        """GET through the circuit breaker and the rate limiter; logs and returns None on failure
+        so one bad station doesn't stop the whole cycle. While the API is down the breaker is open
+        and the remaining stations are skipped at once instead of each waiting for a timeout."""
         try:
-            return self.api.get(url, **kwargs)
+            return self.breaker.call(self.api.get, url, **kwargs)
+        except CircuitOpen:
+            return None
         except Exception:
             self.log.exception("request failed: %s", url)
             return None
@@ -101,7 +108,8 @@ class BaseProducer:
                 errors.append(future.exception)
         if errors:
             self.log.error("%d readings failed to send, retrying next cycle: %r", len(errors), errors[0])
-        self.log.info("cycle done, sent %d new readings", len(pending) - len(errors))
+        self.log.info("cycle done, sent %d new readings; breaker %s %s", len(pending) - len(errors),
+                      self.breaker.state, self.breaker.stats)
 
     def run(self, once=False):
         while True:
