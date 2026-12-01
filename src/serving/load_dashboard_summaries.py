@@ -1,6 +1,7 @@
 """Small summary collections for the dashboard, so pages never scan the large ones.
 
-locations, pm25_monthly, pipeline_monthly, parameter_status, pipeline_runs, dashboard_meta;
+locations, pm25_monthly, pipeline_monthly, parameter_status, pipeline_runs, dashboard_meta,
+late_data, data_versions, mongo_backups;
 each replaced as a whole. Run after a Gold or MongoDB load.
 """
 
@@ -30,6 +31,33 @@ RUNS = {"silver_validation": "silver_v1_2_02_validation",
         "gold_aqi_daily": ["gold_aqi_daily_v1_01", "gold_aqi_daily_v1_1_02"],
         "gold_validation": ["gold_v1_01_validation", "gold_v1_1_02_validation"],
         "mongo_load": ["mongo_load_v1_01", "mongo_reload_gold_with_sources_01"]}
+
+
+def rebuild_runs(layer):
+    """Run ids that rebuilt months of a layer (src/batch/lake_versions.py log), oldest first."""
+    path = LAKE / "_versions" / f"{layer}.jsonl"
+    if not path.exists():
+        return []
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return list(dict.fromkeys(r["run_id"] for r in sorted(rows, key=lambda r: r["created_utc"])
+                              if r["action"] == "build"))
+
+
+def add_rebuilds(runs):
+    """Late-data rebuilds (src/batch/rebuild_late_months.py) win over the runs above for their months."""
+    gold, aqi = rebuild_runs("gold_hourly"), rebuild_runs("daily_aqi")
+    runs["gold_hourly"] += [r for r in gold if (REPORTS / r / "done").is_dir()]
+    runs["gold_aqi_daily"] += [r for r in aqi if (REPORTS / r / "done").is_dir()]
+    runs["gold_validation"] += [f"{r}_validation" for r in gold if (REPORTS / f"{r}_validation" / "checks.json").exists()]
+    silver = [f"{r}_validation" for r in rebuild_runs("silver") if (REPORTS / f"{r}_validation" / "validation.json").exists()]
+    if silver:
+        runs["silver_validation"] = silver[-1]
+    runs["mongo_load"] += [m for r in gold for m in (r.removesuffix("_gold") + "_mongo", r.removesuffix("_gold") + "_mongo_global")
+                           if (REPORTS / m / "run.json").exists()]
+    return runs
+
+
+RUNS = add_rebuilds(RUNS)
 
 
 def done_markers(key):
@@ -201,6 +229,62 @@ def time_range():
     return datetime(int(months[0][:4]), int(months[0][5:]), 1), last
 
 
+def newest(pattern, exclude="trial"):
+    files = [f for f in REPORTS.glob(pattern) if exclude not in str(f)]
+    return max(files, key=lambda f: f.stat().st_mtime) if files else None
+
+
+def late_data():
+    """Late-arriving data: archive lateness per month, stream lag per source, the rebuild plan."""
+    docs = []
+    lat = newest("archive_changes_*/lateness.json")
+    if lat:
+        d = read_json(lat)
+        run = lat.parent.name
+        docs.append({"kind": "archive_summary", "run_id": run, "files": d["files"],
+                     "lateness_hours": d["lateness_hours"], "share_final_after_days": d["share_final_after_days"],
+                     "status_counts": d["status_counts"], "previous_listed_utc": d.get("previous_listed_utc"),
+                     "previous_end": d.get("previous_end")})
+        docs += [{"kind": "archive_month", "run_id": run, "month": datetime(int(m[:4]), int(m[5:]), 1), **v}
+                 for m, v in d["by_month"].items()]
+    stream = newest("late_data_*/stream_lateness.json")
+    if stream:
+        d = read_json(stream)
+        docs += [{"kind": "stream_source", "source": k, **v} for k, v in d.get("by_source", {}).items()]
+    plan = newest("late_data_*/plan.json")
+    if plan:
+        d = read_json(plan)
+        steps = sorted((plan.parent / "steps").glob("*.json")) if (plan.parent / "steps").is_dir() else []
+        docs.append({"kind": "plan", "run_id": d["run_id"], "layers": d["layers"],
+                     "steps": {f.stem: read_json(f).get("seconds") for f in steps}})
+    return docs
+
+
+def data_versions():
+    """Every version of every layer-month (src/batch/lake_versions.py)."""
+    docs = []
+    for log in sorted((LAKE / "_versions").glob("*.jsonl")):
+        for line in log.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                docs.append({k: r.get(k) for k in ("layer", "month", "version", "action", "run_id", "created_utc",
+                                                   "rows", "files", "bytes", "parent", "upstream", "snapshot")})
+    return docs
+
+
+def mongo_backups():
+    """MongoDB backups and their restore drills (src/serving/mongo_backup.py)."""
+    docs = []
+    for m in sorted((LAKE / "backups" / "mongo").glob("*/manifest.json")):
+        d, drill = read_json(m), read_json(m.parent / "drill.json")
+        docs.append({"backup": m.parent.name, "archive_bytes": d["archive_bytes"], "dump_seconds": d["dump_seconds"],
+                     "collections": len(d["collections"]), "changed_during_dump": d["changed_during_dump"],
+                     "drill_ok": drill.get("ok") if drill else None,
+                     "restore_seconds": drill.get("seconds_restore") if drill else None,
+                     "rto_seconds": drill.get("rto_seconds") if drill else None})
+    return docs
+
+
 def main():
     db = MongoClient(mongo_uri())[MONGO_DB]
     t0 = time.time()
@@ -210,6 +294,9 @@ def main():
         "pipeline_monthly": replace(db, "pipeline_monthly", pipeline_monthly()),
         "parameter_status": replace(db, "parameter_status", parameter_status()),
         "pipeline_runs": replace(db, "pipeline_runs", pipeline_runs(db)),
+        "late_data": replace(db, "late_data", late_data()),
+        "data_versions": replace(db, "data_versions", data_versions()),
+        "mongo_backups": replace(db, "mongo_backups", mongo_backups()),
     }
     first, end = time_range()
     db.dashboard_meta.replace_one({"_id": "summaries"}, {
