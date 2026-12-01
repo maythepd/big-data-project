@@ -1,0 +1,38 @@
+# Unit tests on every push and pull request: Silver/Gold rules, AQI, fault injection, late data.
+# The Spark tests run a local[1] SparkSession (tests/conftest.py), so the runner needs Java.
+# No lake, no MongoDB, no Kafka and no network are used by the tests.
+name: tests
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: pytest
+        env:
+          PYSPARK_PYTHON: python
+          PYSPARK_DRIVER_PYTHON: python
+        run: python -m pytest -q -ra
