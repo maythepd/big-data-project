@@ -40,7 +40,7 @@ OpenAQ / WAQI / OpenWeather APIs                                                
 | OpenAQ Silver streaming with historical rules | Implemented; running with rules v1.2 |
 | Historical Silver v1.2 (rules R01–R14, `src/silver/`) | Done; 3.1 billion rows, reconciliation exact |
 | Gold v1: station × hour, US EPA and Vietnam AQI, daily tables (`src/gold/`) | Done; validated on all 181 months |
-| MongoDB serving database (replaces PostgreSQL) | Done; global hourly collection loading |
+| MongoDB serving database (replaces PostgreSQL) | Done; global hourly keeps the last 12 Gold months, older ones are read from Gold |
 | Streamlit dashboard (`src/dashboard/`) | Running locally |
 | Lite Docker stack (`scripts/stack.sh`) | Written; not yet measured |
 | WAQI and OpenWeather in Gold | To be built ([see below](#to-be-built)) |

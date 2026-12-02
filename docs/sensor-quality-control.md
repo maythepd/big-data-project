@@ -67,7 +67,7 @@ the record of what was measured. Consumers leave the quarantined days out throug
 | Consumer | How |
 |---|---|
 | Statistics (`air_quality_statistics.py`) | `apply_quarantine()` on the current run by default; `--no-quarantine` turns it off |
-| MongoDB loader (`load_mongo.py --quarantine`) | pyarrow only (no Spark in its environment). Only rows of quarantined stations are checked (`pc.is_in`), so a normal batch costs one vectorised lookup |
+| MongoDB loader (`load_mongo.py --quarantine`) | pyarrow, since the loader is a plain Python process and not a Spark job. Only rows of quarantined stations are checked (`pc.is_in`), so a normal batch costs one vectorised lookup |
 | Late-data rebuild (`rebuild_late_months.py`) | A `qc` step after `gold_check` reruns the quarantine on the whole history (about 1 min). Then `mongo` loads with `--quarantine`. A trial run uses `--no-current`, so it does not replace the quarantine in use |
 | ML forecast (`aqi_forecast.py`, An's branch) | Should read Gold through `apply_quarantine()` before building features and labels |
 
@@ -79,7 +79,7 @@ earlier quarantine means writing its run id to `CURRENT`.
 ```bash
 spark-submit --master local[2] --driver-memory 2g src/gold/sensor_quarantine.py --run-id qc_v1_03
 # -> LAKE/gold/quality/sensor_quarantine/run_id=qc_v1_03/{periods,days,summary.json} and CURRENT
-python src/serving/load_mongo.py --collections station_hourly_global --months 2025-01 --quarantine
+python src/serving/load_mongo.py --collections station_hourly_global --months 2026-11 --quarantine
 ```
 
 `tests/test_sensor_quarantine.py` has 10 tests:

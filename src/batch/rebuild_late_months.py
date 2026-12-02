@@ -13,7 +13,8 @@ run id (<run>_silver, <run>_gold, ...), so the earlier runs' done markers stay a
   gold_check   validate_gold.py
   qc           sensor_quarantine.py (stuck-sensor periods over the whole history; a trial keeps CURRENT)
   mongo        mongo_backup.py dump first (the serving layer's version to go back to),
-               then load_mongo.py --months --quarantine (needs the mongo container)
+               then load_mongo.py --months --quarantine (needs the mongo container), then
+               mongo_tiers.py prune (global hourly keeps the last 12 Gold months)
   dashboard    load_dashboard_summaries.py
 
 Around every layer: lake_versions snapshot (hardlinks of the files about to be replaced), the job,
@@ -40,6 +41,7 @@ if __package__ in (None, ""):
 
 from src.batch.lake_versions import Versions
 from src.common.config import LAKE
+from src.serving.mongo_tiers import HOT_MONTHS, gold_months, hot_from
 
 ROOT = Path(__file__).resolve().parents[2]
 SPARK_HOME = Path(os.environ.get("SPARK_HOME", Path.home() / "apps" / "spark-3.5.5-bin-hadoop3"))
@@ -51,7 +53,6 @@ BUILDS = {"silver_build": ("silver", ["silver_quarantine"])}
 CROSS_MONTH = ("r14", "gold", "aqi")
 BASE_SILVER_RUN = "silver_v1_2_02"
 BASE_ARCHIVE_RUN = "archive_recent_01"
-GLOBAL_HOURLY_FROM = "2026-09"            # station_hourly_global holds only these months (load 13-14/11)
 # cores / driver memory that ran on this 7.7 GB machine (logs/run_*.sh)
 SPARK = {"silver": ("8", "3g"), "r14": ("8", "3g"), "silver_check": ("8", "3g"), "gold": ("6", "2500m"),
          "aqi": ("2", "3g"), "gold_check": ("4", "3g"),
@@ -245,7 +246,7 @@ class Rebuild:
         months = self.layers["mongo"]
         run = self.sub("mongo")
         cols = ["station_hourly", "station_aqi_hourly", "station_daily", "station_daily_aqi"]
-        global_months = [m for m in months if m >= GLOBAL_HOURLY_FROM]
+        global_months = [m for m in months if m >= hot_from(gold_months()[-1], HOT_MONTHS)]   # hot tier only
         backups = LAKE / "backups" / "mongo"
         before = set(backups.iterdir()) if backups.exists() else set()
         self.call("mongo", [PYTHON, str(ROOT / "src/serving/mongo_backup.py"), "dump"])
@@ -256,6 +257,8 @@ class Rebuild:
             self.call("mongo", [PYTHON, str(ROOT / "src/serving/load_mongo.py"), "--run-id", f"{run}_global",
                                 "--collections", "station_hourly_global", "--months", *global_months,
                                 "--quarantine"])
+        # a new latest month moves the hot window: drop the months that left it
+        self.call("mongo", [PYTHON, str(ROOT / "src/serving/mongo_tiers.py"), "prune", "--hot-months", str(HOT_MONTHS)])
         return {"months": months, "global_months": global_months,
                 "backup_before_load": backup[-1].name if backup else None}
 

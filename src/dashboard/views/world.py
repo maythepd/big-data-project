@@ -10,8 +10,17 @@ import streamlit as st
 from src.dashboard.common import (POLLUTANT_LABEL, SERIES, UNIT_NOTE, collection, locations, style,
                                   world_day, world_days)
 
+from src.serving.tiered_read import around, hourly_series
+
 # sequential scale (one hue, light -> dark) for magnitude on the world map
 SEQ = [[0, "#fde9c9"], [0.35, "#f6a35c"], [0.7, "#d4512b"], [1, "#7a1d12"]]
+TIER_LABEL = {"hot": "tầng nóng (MongoDB)", "cold": "tầng lạnh (Gold Parquet)"}
+
+
+@st.cache_data(ttl=600, show_spinner="Đang đọc chuỗi theo giờ…")
+def hourly_around(location_id, parameter, day):
+    """±3 days of hourly values, from whichever tier holds them."""
+    return hourly_series(location_id, parameter, *around(day))
 
 
 def render():
@@ -73,6 +82,26 @@ def render():
         st.dataframe(top, hide_index=True, use_container_width=True, height=320)
         st.caption("Giá trị rất cao (hàng trăm, nghìn µg/m³ trong cả ngày) có thể là lỗi cảm biến mà luật "
                    "Silver chưa bắt (vượt ngưỡng cứng mới bị loại); xem như điểm cần kiểm tra, không phải kết luận.")
+
+    st.subheader("Chuỗi theo giờ quanh ngày đã chọn")
+    pool = pd.concat([d.sort_values("value_mean", ascending=False).head(15), vn]).drop_duplicates("location_id")
+    names = dict(zip(pool["location_id"], pool["name"]))
+    pick = st.selectbox("Location (15 cao nhất trong ngày và các trạm VN)", list(names), format_func=names.get)
+    s, info = hourly_around(int(pick), param, day)
+    if s.empty:
+        st.info("Không có dữ liệu giờ cho location này quanh ngày đã chọn.")
+    else:
+        fig = go.Figure()
+        for i, tier in enumerate(["cold", "hot"]):
+            p = s[s["tier"] == tier]
+            if len(p):
+                fig.add_trace(go.Scatter(x=p["hour_utc"], y=p["value_mean"], mode="lines", name=TIER_LABEL[tier],
+                                         line=dict(width=1.5, color=SERIES[i])))
+        style(fig, height=300, yaxis_title=POLLUTANT_LABEL[param], legend=dict(orientation="h", y=1.15))
+        st.plotly_chart(fig, use_container_width=True)
+    st.caption("Lưu trữ nóng/lạnh: MongoDB chỉ giữ 12 tháng gần nhất của bảng giờ toàn cầu, phần cũ hơn đọc thẳng "
+               "từ Gold Parquet (chỉ các thư mục tháng cần đọc). Lần đọc này: "
+               + "; ".join(f"{TIER_LABEL[i['tier']]} {i['rows']} giờ, {i['ms']} ms" for i in info) + ".")
 
     st.subheader("PM2.5: Việt Nam so với phần còn lại của thế giới, theo tháng")
     m = collection("pm25_monthly", sort="month")
