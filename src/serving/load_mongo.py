@@ -2,8 +2,9 @@
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -20,6 +21,10 @@ if __package__ in (None, ""):
 from src.common.config import DIM_DIR, LAKE, MONGO_DB, mongo_uri
 
 GOLD = LAKE / "gold"
+QC_ROOT = GOLD / "quality" / "sensor_quarantine"     # written by src/gold/sensor_quarantine.py
+QC_ENV = "MONGO_LOAD_QUARANTINE_RUN"                 # set by --quarantine, read by the worker processes
+DAY_SHIFT = timedelta(hours=1)                       # Gold labels local hours 01..24 (day_label_shift_hours)
+_QC = {}
 AQI_PARAMETERS = ["pm25", "pm10", "o3", "no2", "so2", "co"]
 BATCH_ROWS = 20_000
 YEAR_SECONDS = 365 * 24 * 3600          # max bucket span MongoDB allows
@@ -148,6 +153,41 @@ def to_documents(batch, spec):
     return docs
 
 
+def quarantined_days():
+    """{(location_id, parameter, day ordinal)} of the quarantine run in QC_ENV, or None."""
+    run = os.environ.get(QC_ENV)
+    if not run:
+        return None
+    if run not in _QC:
+        rows = pq.read_table(QC_ROOT / f"run_id={run}" / "periods",
+                             columns=["location_id", "parameter", "start_date", "end_date"]).to_pylist()
+        _QC[run] = {(r["location_id"], r["parameter"], d) for r in rows
+                    for d in range(r["start_date"].toordinal(), r["end_date"].toordinal() + 1)}
+    return _QC[run]
+
+
+def drop_quarantined(batch, spec):
+    """Batch without the rows of quarantined station-days; only rows of quarantined stations are checked."""
+    keys = quarantined_days()
+    if not keys or "parameter" not in spec["meta"]:
+        return batch, 0
+    hit = pc.is_in(batch.column("location_id"), value_set=pa.array(sorted({k[0] for k in keys}), pa.int64()))
+    idx = pc.indices_nonzero(hit)
+    if len(idx) == 0:
+        return batch, 0
+    time_col = spec["time"][0]
+    keep = [True] * batch.num_rows
+    for i, r in zip(idx.to_pylist(), batch.take(idx).to_pylist()):
+        if time_col == "local_date":
+            day = r["local_date"]
+        else:
+            day = (r["hour_utc"] + timedelta(minutes=r["utc_offset_min"]) - DAY_SHIFT).date()
+        if (r["location_id"], r["parameter"], day.toordinal()) in keys:
+            keep[i] = False
+    dropped = keep.count(False)
+    return (batch.filter(pa.array(keep)) if dropped else batch), dropped
+
+
 def load_month(name, key, path, run_dir, collection=None, where=True, vn_only=False):
     """Replace one month of a collection (only its Vietnam documents with vn_only)."""
     spec = SPECS[name]
@@ -170,15 +210,17 @@ def load_month(name, key, path, run_dir, collection=None, where=True, vn_only=Fa
     scanner = dataset.scanner(columns=columns, filter=row_filter,
                               batch_size=BATCH_ROWS, use_threads=False,
                               batch_readahead=0, fragment_readahead=0)
-    rows = 0
+    rows = quarantined = 0
     for batch in scanner.to_batches():
+        batch, n = drop_quarantined(batch, spec)
+        quarantined += n
         if batch.num_rows == 0:
             continue
         docs = to_documents(batch, spec)
         coll.insert_many(docs, ordered=False)
         rows += len(docs)
     result = {"collection": target, "month": key, "rows": rows, "deleted_before": deleted,
-              "vn_only": vn_only, "seconds": round(time.time() - t0, 1)}
+              "vn_only": vn_only, "quarantined": quarantined, "seconds": round(time.time() - t0, 1)}
     if run_dir is not None:
         (run_dir / "done" / f"{target}__{key}").write_text(json.dumps(result), encoding="utf-8")
     return result
@@ -293,13 +335,17 @@ def main():
     p.add_argument("--drop", action="store_true", help="drop and recreate the collections first")
     p.add_argument("--bench", metavar="YYYY-MM", help="measured global hourly load of one month")
     p.add_argument("--keep-bench", action="store_true")
+    p.add_argument("--quarantine", action="store_true",
+                   help="leave out the station-days of the current sensor quarantine run")
     args = p.parse_args()
+    if args.quarantine:
+        os.environ[QC_ENV] = (QC_ROOT / "CURRENT").read_text().strip()
 
     report = LAKE / "reports" / args.run_id
     (report / "done").mkdir(parents=True, exist_ok=True)
     db = connect()[MONGO_DB]
     meta = {"status": "running", "run_id": args.run_id, "mongo": db.client.server_info()["version"],
-            "started_utc": datetime.now(timezone.utc).isoformat()}
+            "started_utc": datetime.now(timezone.utc).isoformat(), "quarantine_run": os.environ.get(QC_ENV)}
     try:
         if args.bench:
             meta["bench"] = args.bench

@@ -23,6 +23,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.common.config import DIM_DIR, LAKE  # noqa: E402
+from src.gold.sensor_quarantine import apply_quarantine, current_run, load_periods  # noqa: E402
 from src.gold.silver_union import uri  # noqa: E402
 
 # 24-hour and annual PM2.5 limits, µg/m³
@@ -157,6 +158,7 @@ def main():
     p.add_argument("--min-year-days", type=int, default=183, help="valid days for an annual mean")
     p.add_argument("--max-lag", type=int, default=7)
     p.add_argument("--min-pairs", type=int, default=100)
+    p.add_argument("--no-quarantine", action="store_true", help="keep the days sensor_quarantine.py marks")
     args = p.parse_args()
     start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
     report = LAKE / "reports" / args.run_id
@@ -178,8 +180,13 @@ def main():
 
     countries = (spark.read.parquet(uri(Path(args.countries)))
                  .select("location_id", F.col("country_code").alias("country")))
-    daily = daily_pm25(spark, start, end, countries).persist(StorageLevel.MEMORY_AND_DISK)
-    result = {"run_id": args.run_id, "start": args.start, "end": args.end, "limits": LIMITS}
+    daily = daily_pm25(spark, start, end, countries)
+    periods = None if args.no_quarantine else load_periods(spark).filter(F.col("parameter") == "pm25")
+    if periods is not None:
+        daily = apply_quarantine(daily, periods)
+    daily = daily.persist(StorageLevel.MEMORY_AND_DISK)
+    result = {"run_id": args.run_id, "start": args.start, "end": args.end, "limits": LIMITS,
+              "quarantine_run": None if args.no_quarantine else current_run()}
     result["input"] = step("input", lambda: {"station_days": daily.count(),
                                              "stations": daily.select("location_id").distinct().count()})
 
@@ -189,6 +196,8 @@ def main():
            .filter(F.col("year").between(start.year, end.year))
            .filter((F.col("local_date") >= F.lit(start)) & (F.col("local_date") < F.lit(end)))
            .join(F.broadcast(countries), "location_id"))
+    if periods is not None:
+        aqi = apply_quarantine(aqi, periods)     # station_daily_aqi has no parameter column: whole day
     corr = {}
     for scope, df in (("vn", aqi.filter(F.col("country") == "VN")), ("world", aqi)):
         for method in ("pearson", "spearman"):

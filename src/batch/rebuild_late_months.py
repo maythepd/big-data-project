@@ -11,8 +11,9 @@ run id (<run>_silver, <run>_gold, ...), so the earlier runs' done markers stay a
   gold         build_gold.py --stream none
   aqi          build_aqi_daily.py
   gold_check   validate_gold.py
+  qc           sensor_quarantine.py (stuck-sensor periods over the whole history; a trial keeps CURRENT)
   mongo        mongo_backup.py dump first (the serving layer's version to go back to),
-               then load_mongo.py --months (needs the mongo container)
+               then load_mongo.py --months --quarantine (needs the mongo container)
   dashboard    load_dashboard_summaries.py
 
 Around every layer: lake_versions snapshot (hardlinks of the files about to be replaced), the job,
@@ -43,7 +44,7 @@ from src.common.config import LAKE
 ROOT = Path(__file__).resolve().parents[2]
 SPARK_HOME = Path(os.environ.get("SPARK_HOME", Path.home() / "apps" / "spark-3.5.5-bin-hadoop3"))
 PYTHON = os.environ.get("PYSPARK_PYTHON", str(Path.home() / "miniconda3" / "bin" / "python3"))
-STEPS = ["near_silver", "silver", "r14", "silver_check", "gold", "aqi", "gold_check", "mongo", "dashboard"]
+STEPS = ["near_silver", "silver", "r14", "silver_check", "gold", "aqi", "gold_check", "qc", "mongo", "dashboard"]
 # Only R01-R13 are month-local: R14 (+-168 h), Gold (+-6 h) and AQI (2 days back, 1 ahead) read the
 # neighbouring months, so a one-month trial's R14/Gold/AQI are stale once those months are rebuilt.
 BUILDS = {"silver_build": ("silver", ["silver_quarantine"])}
@@ -53,7 +54,8 @@ BASE_ARCHIVE_RUN = "archive_recent_01"
 GLOBAL_HOURLY_FROM = "2026-09"            # station_hourly_global holds only these months (load 13-14/11)
 # cores / driver memory that ran on this 7.7 GB machine (logs/run_*.sh)
 SPARK = {"silver": ("8", "3g"), "r14": ("8", "3g"), "silver_check": ("8", "3g"), "gold": ("6", "2500m"),
-         "aqi": ("2", "3g"), "gold_check": ("4", "3g")}
+         "aqi": ("2", "3g"), "gold_check": ("4", "3g"),
+         "qc": ("2", "2g")}
 
 
 def spark_submit(step, script, *args):
@@ -233,6 +235,12 @@ class Rebuild:
             raise RuntimeError(f"Gold validation failed, see reports/{run}/checks.json")
         return {"months_ok": months}
 
+    def qc(self):
+        run = self.sub("qc")
+        self.call("qc", spark_submit("qc", "src/gold/sensor_quarantine.py", "--run-id", run,
+                                     *(["--no-current"] if self.trial else [])))
+        return {"quarantine_run": run, "current": not self.trial}
+
     def mongo(self):
         months = self.layers["mongo"]
         run = self.sub("mongo")
@@ -243,10 +251,11 @@ class Rebuild:
         self.call("mongo", [PYTHON, str(ROOT / "src/serving/mongo_backup.py"), "dump"])
         backup = sorted(set(backups.iterdir()) - before)
         self.call("mongo", [PYTHON, str(ROOT / "src/serving/load_mongo.py"), "--run-id", run,
-                            "--collections", *cols, "--months", *months])
+                            "--collections", *cols, "--months", *months, "--quarantine"])
         if global_months:
             self.call("mongo", [PYTHON, str(ROOT / "src/serving/load_mongo.py"), "--run-id", f"{run}_global",
-                                "--collections", "station_hourly_global", "--months", *global_months])
+                                "--collections", "station_hourly_global", "--months", *global_months,
+                                "--quarantine"])
         return {"months": months, "global_months": global_months,
                 "backup_before_load": backup[-1].name if backup else None}
 
