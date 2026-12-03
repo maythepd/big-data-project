@@ -117,4 +117,4 @@ def render():
               legend=dict(orientation="h", y=1.12))
         st.plotly_chart(fig, use_container_width=True)
         st.caption("Từ collection tổng hợp `pm25_monthly` (`load_dashboard_summaries.py`), tính trên các trạm-ngày "
-                   "hợp lệ của Gold. Số trạm VN rất ít trước 2024.")
+                   "hợp lệ của Gold, không tính các ngày cảm biến bị cách ly QC. Số trạm VN rất ít trước 2024.")

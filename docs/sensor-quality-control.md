@@ -60,7 +60,7 @@ the record of what was measured. Consumers leave the quarantined days out throug
 | **3,577 high days cannot be checked** (fewer than 2 neighbours). They stay in | Next version: compare with a gridded reference (CAMS reanalysis) or with the station's own level before and after | `qc_v2` |
 | **Real hotspots with ≥ 3 extreme days**, for example Srinagar in winter (12-day periods), may be quarantined | The `days` audit table lists value, neighbour median and ratio for review. Add a per-station allow-list in a config file when a hotspot is confirmed | `config/`, `qc_v2` |
 | **The thresholds are for PM2.5 only** | Per-parameter thresholds before running it on PM10 or gases | `--parameters`, `RULES` |
-| **MongoDB still holds the quarantined days** in the global collections loaded before this stage: 2,557 calendar days in 62 months since 2020-11 | Any reload with `--quarantine` leaves them out. Deleting them directly needs one `delete_many` per period, with no reload. Not done yet | `load_mongo.py`; a short cleanup script |
+| **MongoDB held the quarantined days** in the collections loaded before this stage | Removed without a reload: 13,295 global hourly documents (85 stations, hot months only) and 2,784 daily documents (305 stations) in 10 s. The documents are saved first, so `restore` puts them back. Deleting by `_id` scanned the whole time series (no `_id` index) and was stopped after 18 min; the delete now goes through the (location, parameter, time) index | `mongo_quarantine.py`; the rebuild runs `remove` after every load |
 
 ## Who reads the quarantine
 
@@ -68,7 +68,9 @@ the record of what was measured. Consumers leave the quarantined days out throug
 |---|---|
 | Statistics (`air_quality_statistics.py`) | `apply_quarantine()` on the current run by default; `--no-quarantine` turns it off |
 | MongoDB loader (`load_mongo.py --quarantine`) | pyarrow, since the loader is a plain Python process and not a Spark job. Only rows of quarantined stations are checked (`pc.is_in`), so a normal batch costs one vectorised lookup |
-| Late-data rebuild (`rebuild_late_months.py`) | A `qc` step after `gold_check` reruns the quarantine on the whole history (about 1 min). Then `mongo` loads with `--quarantine`. A trial run uses `--no-current`, so it does not replace the quarantine in use |
+| Late-data rebuild (`rebuild_late_months.py`) | A `qc` step after `gold_check` reruns the quarantine on the whole history (about 1 min). Then `mongo` loads with `--quarantine` and runs `mongo_quarantine.py remove` for new periods in months it did not reload. A trial run uses `--no-current`, so it does not replace the quarantine in use |
+| MongoDB cleanup (`mongo_quarantine.py plan / remove / restore`) | Same days and collections as the loader (the ones with a parameter in their meta). `restore` skips documents still there, since a time series does not enforce a unique `_id` |
+| Dashboard summary (`load_dashboard_summaries.py`, `pm25_monthly`) | Leaves out the quarantined PM2.5 station-days: 2,468 station-days in 99 months; 2024-08 outside Vietnam goes from 11.51 to 10.60 µg/m³ |
 | ML forecast (`aqi_forecast.py`, An's branch) | Should read Gold through `apply_quarantine()` before building features and labels |
 
 **Versioning.** Each run is its own folder, and `CURRENT` points to one of them. Going back to an
@@ -80,6 +82,7 @@ earlier quarantine means writing its run id to `CURRENT`.
 spark-submit --master local[2] --driver-memory 2g src/gold/sensor_quarantine.py --run-id qc_v1_03
 # -> LAKE/gold/quality/sensor_quarantine/run_id=qc_v1_03/{periods,days,summary.json} and CURRENT
 python src/serving/load_mongo.py --collections station_hourly_global --months 2026-11 --quarantine
+python src/serving/mongo_quarantine.py plan     # then remove; restore <folder> undoes it
 ```
 
 `tests/test_sensor_quarantine.py` has 10 tests:
@@ -94,3 +97,6 @@ python src/serving/load_mongo.py --collections station_hourly_global --months 20
 - the neighbour search crosses grid cells, keeps the k nearest and requires shared active time;
 - `apply_quarantine` works on daily and hourly rows;
 - the MongoDB loader drops quarantined hours and days.
+
+`tests/test_mongo_quarantine.py` (5 tests) covers the local day of an hour, the query windows at
+any UTC offset, the index-friendly delete filter, and the dashboard summary filter.

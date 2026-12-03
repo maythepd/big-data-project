@@ -14,7 +14,8 @@ run id (<run>_silver, <run>_gold, ...), so the earlier runs' done markers stay a
   qc           sensor_quarantine.py (stuck-sensor periods over the whole history; a trial keeps CURRENT)
   mongo        mongo_backup.py dump first (the serving layer's version to go back to),
                then load_mongo.py --months --quarantine (needs the mongo container), then
-               mongo_tiers.py prune (global hourly keeps the last 12 Gold months)
+               mongo_tiers.py prune (global hourly keeps the last 12 Gold months), then
+               mongo_quarantine.py remove (quarantined days in months not reloaded)
   dashboard    load_dashboard_summaries.py
 
 Around every layer: lake_versions snapshot (hardlinks of the files about to be replaced), the job,
@@ -259,6 +260,8 @@ class Rebuild:
                                 "--quarantine"])
         # a new latest month moves the hot window: drop the months that left it
         self.call("mongo", [PYTHON, str(ROOT / "src/serving/mongo_tiers.py"), "prune", "--hot-months", str(HOT_MONTHS)])
+        # the qc step may quarantine days in months that were not reloaded
+        self.call("mongo", [PYTHON, str(ROOT / "src/serving/mongo_quarantine.py"), "remove"])
         return {"months": months, "global_months": global_months,
                 "backup_before_load": backup[-1].name if backup else None}
 
