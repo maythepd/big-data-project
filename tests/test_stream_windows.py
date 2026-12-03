@@ -105,3 +105,30 @@ def test_hourly_window_and_ranking(spark):
     assert h == {("a", 0): (2, 15.0), ("a", 1): (1, 40.0), ("b", 0): (1, 5.0)}
     top = top_stations(station_totals(df)).orderBy("rank").collect()
     assert [(r.station_id, r["rank"]) for r in top] == [("a", 1), ("b", 2)]
+
+
+def test_min_partitions_reaches_the_kafka_reader():
+    from src.streaming import stream_windows as sw
+
+    class Reader:
+        def __init__(self):
+            self.options = {}
+
+        def format(self, _):
+            return self
+
+        def option(self, k, v):
+            self.options[k] = v
+            return self
+
+        def load(self):
+            raise StopIteration       # stop before parsing: only the options matter here
+
+    for min_partitions, expected in [(None, None), (8, "8")]:
+        r = Reader()
+        spark = type("S", (), {"readStream": r})()
+        try:
+            sw.readings(spark, "t", 100, min_partitions)
+        except StopIteration:
+            pass
+        assert r.options.get("minPartitions") == expected and r.options["maxOffsetsPerTrigger"] == 100

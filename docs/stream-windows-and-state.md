@@ -132,6 +132,11 @@ python src/chaos/reconcile_windows.py --run-id c_wm2h_2026_10 --replay-run c_rep
 - **Draining.** With `--idle-stop 60`, the job stops after 60 s with no Kafka offsets left. Spark
   3.5 does not update `lastProgress` on idle triggers, so the job checks the offsets that remain
   behind.
+- **Catching up a backlog.** Spark makes one read task per Kafka partition. `--min-partitions`
+  splits them (Kafka option `minPartitions`); set it to the core count. On a 3-partition topic at
+  8 cores this read the same messages in 8.7 s instead of 11.8 s
+  ([spark-and-kafka-scaling.md](spark-and-kafka-scaling.md)). The flags query sorts each
+  micro-batch by event time, so the split does not change its result.
 - **Replay memory.** `replay.py` now reads Silver file by file in batches. A Silver file is one
   row group of about 9 M rows without time statistics, so a dataset scan decoded whole files: a
   6 h slice took 5.4 GB. It now takes 0.3 GB, and the 48 h slice 0.9 GB.
