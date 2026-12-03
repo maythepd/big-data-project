@@ -53,8 +53,8 @@ BUILDS = {"silver_build": ("silver", ["silver_quarantine"])}
 CROSS_MONTH = ("r14", "gold", "aqi")
 BASE_SILVER_RUN = "silver_v1_2_02"
 BASE_ARCHIVE_RUN = "archive_recent_01"
-# cores / driver memory that ran on this 7.7 GB machine (logs/run_*.sh)
-SPARK = {"silver": ("8", "3g"), "r14": ("8", "3g"), "silver_check": ("8", "3g"), "gold": ("6", "2500m"),
+# cores / driver memory that ran on this 7.7 GB machine (logs/run_*.sh); gold: docs/spark-and-kafka-scaling.md
+SPARK = {"silver": ("8", "3g"), "r14": ("8", "3g"), "silver_check": ("8", "3g"), "gold": ("4", "3g"),
          "aqi": ("2", "3g"), "gold_check": ("4", "3g"),
          "qc": ("2", "2g")}
 

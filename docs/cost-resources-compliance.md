@@ -1,6 +1,6 @@
 # Cost, resource planning and compliance
 
-All figures are measured on this project's runs (one laptop, 7.7 GB, 8 cores, WSL).
+All figures are measured on this project's runs (one laptop, 7.7 GB, 18 logical CPUs of which 4 are performance cores, WSL).
 
 ## Cost
 
@@ -60,8 +60,9 @@ tiers, month pruning in the cold read, and which months the loader keeps.
 
 ## Resource planning
 
-- **Memory is the limit, not CPU.** Every crash was memory. Going from 2 to 6 cores gives only
-  1.6–2.1×.
+- **Memory is what stops jobs; the CPU type is what limits speed.** Every crash was memory. A Gold
+  month gains 1.35× from 2 to 4 cores and nothing more beyond that, because the laptop has 4
+  performance cores ([spark-and-kafka-scaling.md](spark-and-kafka-scaling.md)).
 - **Rules from those crashes:**
   - run one heavy job at a time, and never a Hugging Face upload next to Spark;
   - `mem_guard.sh` stops a job below 400 MB free, and runners resume from the last finished step;

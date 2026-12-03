@@ -31,3 +31,4 @@ One file per topic, grouped by the parts of the project guideline.
 | File | Topic |
 |---|---|
 | [cost-resources-compliance.md](cost-resources-compliance.md) | Cost, resource planning, hot/cold storage in MongoDB, data licences |
+| [spark-and-kafka-scaling.md](spark-and-kafka-scaling.md) | Gold build time by cores, memory and month size; Kafka throughput and Spark reads by partition count |
