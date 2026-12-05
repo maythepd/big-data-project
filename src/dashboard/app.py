@@ -26,6 +26,10 @@ with st.sidebar:
     st.session_state["std"] = "vn" if choice.startswith("VN") else "us"
     st.caption("Nguồn: OpenAQ (lịch sử S3 + API). Gold v1 → MongoDB. Ngày theo giờ địa phương (01:00–24:00), "
                "giờ hiển thị theo giờ Việt Nam.")
+    # attribution the providers' terms require (docs/cost-resources-compliance.md)
+    st.caption("Data: [OpenAQ](https://openaq.org) and its data providers; "
+               "[World Air Quality Index Project](https://waqi.info) and the originating EPA; "
+               "weather data provided by [OpenWeather](https://openweathermap.org) (ODbL).")
 
 nav = st.navigation({
     "Việt Nam": [st.Page(overview.render, title="Tổng quan", icon=":material/map:", default=True),

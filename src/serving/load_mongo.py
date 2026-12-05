@@ -2,8 +2,9 @@
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -18,8 +19,13 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.common.config import DIM_DIR, LAKE, MONGO_DB, mongo_uri
+from src.serving.mongo_tiers import COLLECTION as TIERED, HOT_MONTHS, hot_from
 
 GOLD = LAKE / "gold"
+QC_ROOT = GOLD / "quality" / "sensor_quarantine"     # written by src/gold/sensor_quarantine.py
+QC_ENV = "MONGO_LOAD_QUARANTINE_RUN"                 # set by --quarantine, read by the worker processes
+DAY_SHIFT = timedelta(hours=1)                       # Gold labels local hours 01..24 (day_label_shift_hours)
+_QC = {}
 AQI_PARAMETERS = ["pm25", "pm10", "o3", "no2", "so2", "co"]
 BATCH_ROWS = 20_000
 YEAR_SECONDS = 365 * 24 * 3600          # max bucket span MongoDB allows
@@ -148,6 +154,41 @@ def to_documents(batch, spec):
     return docs
 
 
+def quarantined_days():
+    """{(location_id, parameter, day ordinal)} of the quarantine run in QC_ENV, or None."""
+    run = os.environ.get(QC_ENV)
+    if not run:
+        return None
+    if run not in _QC:
+        rows = pq.read_table(QC_ROOT / f"run_id={run}" / "periods",
+                             columns=["location_id", "parameter", "start_date", "end_date"]).to_pylist()
+        _QC[run] = {(r["location_id"], r["parameter"], d) for r in rows
+                    for d in range(r["start_date"].toordinal(), r["end_date"].toordinal() + 1)}
+    return _QC[run]
+
+
+def drop_quarantined(batch, spec):
+    """Batch without the rows of quarantined station-days; only rows of quarantined stations are checked."""
+    keys = quarantined_days()
+    if not keys or "parameter" not in spec["meta"]:
+        return batch, 0
+    hit = pc.is_in(batch.column("location_id"), value_set=pa.array(sorted({k[0] for k in keys}), pa.int64()))
+    idx = pc.indices_nonzero(hit)
+    if len(idx) == 0:
+        return batch, 0
+    time_col = spec["time"][0]
+    keep = [True] * batch.num_rows
+    for i, r in zip(idx.to_pylist(), batch.take(idx).to_pylist()):
+        if time_col == "local_date":
+            day = r["local_date"]
+        else:
+            day = (r["hour_utc"] + timedelta(minutes=r["utc_offset_min"]) - DAY_SHIFT).date()
+        if (r["location_id"], r["parameter"], day.toordinal()) in keys:
+            keep[i] = False
+    dropped = keep.count(False)
+    return (batch.filter(pa.array(keep)) if dropped else batch), dropped
+
+
 def load_month(name, key, path, run_dir, collection=None, where=True, vn_only=False):
     """Replace one month of a collection (only its Vietnam documents with vn_only)."""
     spec = SPECS[name]
@@ -170,24 +211,43 @@ def load_month(name, key, path, run_dir, collection=None, where=True, vn_only=Fa
     scanner = dataset.scanner(columns=columns, filter=row_filter,
                               batch_size=BATCH_ROWS, use_threads=False,
                               batch_readahead=0, fragment_readahead=0)
-    rows = 0
+    rows = quarantined = 0
     for batch in scanner.to_batches():
+        batch, n = drop_quarantined(batch, spec)
+        quarantined += n
         if batch.num_rows == 0:
             continue
         docs = to_documents(batch, spec)
         coll.insert_many(docs, ordered=False)
         rows += len(docs)
     result = {"collection": target, "month": key, "rows": rows, "deleted_before": deleted,
-              "vn_only": vn_only, "seconds": round(time.time() - t0, 1)}
+              "vn_only": vn_only, "quarantined": quarantined, "seconds": round(time.time() - t0, 1)}
     if run_dir is not None:
         (run_dir / "done" / f"{target}__{key}").write_text(json.dumps(result), encoding="utf-8")
     return result
 
 
-def expected_rows(name):
+def first_hot_month(table):
+    """First month MongoDB keeps of the tiered collection (src/serving/mongo_tiers.py)."""
+    return hot_from(month_dirs(table)[-1][0], HOT_MONTHS)
+
+
+def loaded_months(name, include_cold):
+    """[(YYYY-MM, path)] of the Gold months this collection holds: the hot tier only for the tiered one."""
+    months = month_dirs(SPECS[name]["table"])
+    if name != TIERED or include_cold:
+        return months
+    first = first_hot_month(SPECS[name]["table"])
+    return [(k, p) for k, p in months if k >= first]
+
+
+def expected_rows(name, include_cold=False):
     spec = SPECS[name]
-    return ds.dataset(str(GOLD / spec["table"]), format="parquet", partitioning="hive") \
-             .count_rows(filter=spec["where"]() if spec["where"] else None)
+    flt = spec["where"]() if spec["where"] else None
+    if name == TIERED and not include_cold:
+        return sum(ds.dataset(str(p), format="parquet").count_rows(filter=flt)
+                   for _, p in loaded_months(name, include_cold))
+    return ds.dataset(str(GOLD / spec["table"]), format="parquet", partitioning="hive").count_rows(filter=flt)
 
 
 def coll_stats(db, name):
@@ -293,13 +353,19 @@ def main():
     p.add_argument("--drop", action="store_true", help="drop and recreate the collections first")
     p.add_argument("--bench", metavar="YYYY-MM", help="measured global hourly load of one month")
     p.add_argument("--keep-bench", action="store_true")
+    p.add_argument("--quarantine", action="store_true",
+                   help="leave out the station-days of the current sensor quarantine run")
+    p.add_argument("--include-cold", action="store_true",
+                   help=f"{TIERED}: also load the months before the {HOT_MONTHS}-month hot tier")
     args = p.parse_args()
+    if args.quarantine:
+        os.environ[QC_ENV] = (QC_ROOT / "CURRENT").read_text().strip()
 
     report = LAKE / "reports" / args.run_id
     (report / "done").mkdir(parents=True, exist_ok=True)
     db = connect()[MONGO_DB]
     meta = {"status": "running", "run_id": args.run_id, "mongo": db.client.server_info()["version"],
-            "started_utc": datetime.now(timezone.utc).isoformat()}
+            "started_utc": datetime.now(timezone.utc).isoformat(), "quarantine_run": os.environ.get(QC_ENV)}
     try:
         if args.bench:
             meta["bench"] = args.bench
@@ -315,11 +381,17 @@ def main():
         meta["stations"] = load_stations(db)
         tasks = []
         for name in args.collections:
-            for key, path in month_dirs(SPECS[name]["table"]):
+            for key, path in loaded_months(name, args.include_cold):
                 if args.months and key not in args.months:
                     continue
                 if not (report / "done" / f"{name}__{key}").exists():
                     tasks.append((name, key, path, report, None, True, key in args.vn_only_months))
+        if TIERED in args.collections and args.months and not args.include_cold:
+            cold = sorted(m for m in args.months if m < first_hot_month(SPECS[TIERED]["table"]))
+            if cold:
+                meta["cold_months_skipped"] = cold
+                print(f"{TIERED}: skipped cold months {cold} (Gold Parquet serves them; --include-cold loads them)",
+                      flush=True)
         meta["tasks"] = len(tasks)
         t0 = time.time()
         with (report / "load_log.jsonl").open("a", encoding="utf-8") as log:
@@ -330,9 +402,11 @@ def main():
             stats = coll_stats(db, name)
             checks[name] = dict(stats=stats)
             if not args.months:
-                exp = expected_rows(name)
+                exp = expected_rows(name, args.include_cold)
                 if name in COUNT_FROM_MARKERS and not args.vn_only_months:
-                    got = sum(json.loads(f.read_text())["rows"] for f in (report / "done").glob(f"{name}__*"))
+                    keys = {k for k, _ in loaded_months(name, args.include_cold)}
+                    got = sum(json.loads(f.read_text())["rows"] for f in (report / "done").glob(f"{name}__*")
+                              if f.name.split("__")[1] in keys)
                     checks[name]["count_method"] = "sum of done markers"
                 else:
                     got = db[name].count_documents({})

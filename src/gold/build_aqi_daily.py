@@ -139,7 +139,8 @@ def main():
     p.add_argument("--silver-rules", default=str(DEFAULT_RULES))
     p.add_argument("--run-id", default="gold_aqi_daily_01")
     p.add_argument("--months", nargs="+", required=True, help="YYYY-MM")
-    p.add_argument("--aqi-impl", choices=["builtin", "pandas"], default="builtin")
+    p.add_argument("--aqi-impl", choices=["builtin", "pandas"], default="pandas",
+                   help="pandas: 1.8x faster on the hourly AQI, identical output (docs/spark-custom-aggregation-and-cbo.md)")
     p.add_argument("--compare-impl", action="store_true", help="time both AQI implementations (pilot)")
     p.add_argument("--max-rows-per-file", type=int, default=MAX_ROWS_OUTPUT_FILE,
                    help="rows per output file; fewer rows per write task need less heap")

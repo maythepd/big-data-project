@@ -28,12 +28,16 @@ MESSAGE = StructType([StructField(n, t) for n, t in [
 TOP = 10
 
 
-def readings(spark, topic, max_offsets):
-    """Kafka records -> typed readings; unparsable ones are left out (the consumer keeps those)."""
-    raw = (spark.readStream.format("kafka")
-           .option("kafka.bootstrap.servers", KAFKA_BOOTSTRAP_SERVERS)
-           .option("subscribe", topic).option("startingOffsets", "earliest")
-           .option("maxOffsetsPerTrigger", max_offsets).load())
+def readings(spark, topic, max_offsets, min_partitions=None):
+    """Kafka records -> typed readings; unparsable ones are left out (the consumer keeps those).
+    min_partitions splits the Kafka partitions into more read tasks (docs/spark-and-kafka-scaling.md)."""
+    reader = (spark.readStream.format("kafka")
+              .option("kafka.bootstrap.servers", KAFKA_BOOTSTRAP_SERVERS)
+              .option("subscribe", topic).option("startingOffsets", "earliest")
+              .option("maxOffsetsPerTrigger", max_offsets))
+    if min_partitions:
+        reader = reader.option("minPartitions", str(min_partitions))
+    raw = reader.load()
     m = F.from_json(F.col("value").cast("string"), MESSAGE)
     return (raw.select(m.alias("m")).select("m.*")
             .withColumn("event_time", F.try_to_timestamp("datetime")).drop("datetime")
@@ -143,6 +147,8 @@ def main():
     p.add_argument("--watermark", default="2 hours")
     p.add_argument("--max-offsets", type=int, default=20000, help="Kafka records per micro-batch")
     p.add_argument("--idle-stop", type=int, default=60, help="stop after this many idle seconds (0 = never)")
+    p.add_argument("--min-partitions", type=int,
+                   help="read tasks per micro-batch; set to the core count to catch up a backlog")
     args = p.parse_args()
 
     out = LAKE / "stream_windows" / args.run_id
@@ -159,16 +165,16 @@ def main():
     queries = [q.strip() for q in args.queries.split(",")]
 
     if "hourly" in queries:
-        (hourly(readings(spark, args.topic, args.max_offsets), args.watermark)
+        (hourly(readings(spark, args.topic, args.max_offsets, args.min_partitions), args.watermark)
          .writeStream.queryName("hourly").outputMode("update")
          .foreachBatch(sinks.hourly_batch).option("checkpointLocation", ck("hourly")).start())
     if "ranking" in queries:
-        (station_totals(readings(spark, args.topic, args.max_offsets))
+        (station_totals(readings(spark, args.topic, args.max_offsets, args.min_partitions))
          .writeStream.queryName("ranking").outputMode("complete")
          .foreachBatch(sinks.ranking_batch).option("checkpointLocation", ck("ranking")).start())
     if "flags" in queries:
         flagger = make_flagger(load_rules())
-        (readings(spark, args.topic, args.max_offsets)
+        (readings(spark, args.topic, args.max_offsets, args.min_partitions)
          .select("sensors_id", "parameter", "station_id", "event_time", "value")
          .withWatermark("event_time", args.watermark)
          .groupBy("sensors_id", "parameter")
@@ -178,7 +184,7 @@ def main():
          .option("path", (out / "flags").as_uri()).option("checkpointLocation", ck("flags")).start())
 
     log(f"run {args.run_id}: topic {args.topic}, queries {queries}, watermark {args.watermark}, "
-        f"{args.max_offsets} records per batch")
+        f"{args.max_offsets} records per batch, min partitions {args.min_partitions}")
     started = time.time()
     if args.idle_stop:
         wait_until_drained(spark, args.idle_stop, log)

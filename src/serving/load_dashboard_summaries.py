@@ -13,6 +13,7 @@ import sys
 import time
 
 import numpy as np
+import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.dataset as ds
 import pyarrow.parquet as pq
@@ -100,15 +101,43 @@ def locations():
     return docs
 
 
-def pm25_monthly():
-    """Valid PM2.5 station-days per local month (Gold partition = local month), VN vs rest."""
+def quarantined_pm25_days(root=LAKE / "gold" / "quality" / "sensor_quarantine"):
+    """{(location_id, day ordinal)} of the current PM2.5 quarantine (src/gold/sensor_quarantine.py), or empty."""
+    current = root / "CURRENT"
+    if not current.exists():
+        return set()
+    rows = pq.read_table(root / f"run_id={current.read_text().strip()}" / "periods",
+                         columns=["location_id", "parameter", "start_date", "end_date"]).to_pylist()
+    return {(r["location_id"], d) for r in rows if r["parameter"] == "pm25"
+            for d in range(r["start_date"].toordinal(), r["end_date"].toordinal() + 1)}
+
+
+def drop_days(t, days):
+    """Rows of t (location_id, local_date) whose station-day is not in days."""
+    if not days or t.num_rows == 0:                  # is_in on an empty chunk crashes pyarrow 25.0.1
+        return t
+    hit = pc.is_in(t.column("location_id"), value_set=pa.array(sorted({k[0] for k in days}), pa.int64()))
+    idx = pc.indices_nonzero(hit).to_pylist()           # only rows of quarantined stations are checked
+    if not idx:
+        return t
+    sub = t.take(idx)
+    drop = {i for i, loc, d in zip(idx, sub.column("location_id").to_pylist(), sub.column("local_date").to_pylist())
+            if (loc, d.toordinal()) in days}
+    return t.filter(pa.array([i not in drop for i in range(t.num_rows)])) if drop else t
+
+
+def pm25_monthly(quarantine=None):
+    """Valid PM2.5 station-days per local month (Gold partition = local month), VN vs rest,
+    without the quarantined station-days."""
     root = LAKE / "gold" / "station_daily"
+    days = quarantined_pm25_days() if quarantine is None else quarantine
     docs = []
     for y in sorted(root.glob("year=*"), key=lambda p: int(p.name[5:])):
         for m in sorted(y.glob("month=*"), key=lambda p: int(p.name[6:])):
             t = ds.dataset(str(m), format="parquet").to_table(
-                columns=["location_id", "value_mean", "is_vn"],
+                columns=["location_id", "local_date", "value_mean", "is_vn"],
                 filter=(ds.field("parameter") == "pm25") & (ds.field("day_valid") == True))  # noqa: E712
+            t = drop_days(t, days)
             if t.num_rows == 0:
                 continue
             month = datetime(int(y.name[5:]), int(m.name[6:]), 1)

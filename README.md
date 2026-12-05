@@ -40,7 +40,7 @@ OpenAQ / WAQI / OpenWeather APIs                                                
 | OpenAQ Silver streaming with historical rules | Implemented; running with rules v1.2 |
 | Historical Silver v1.2 (rules R01–R14, `src/silver/`) | Done; 3.1 billion rows, reconciliation exact |
 | Gold v1: station × hour, US EPA and Vietnam AQI, daily tables (`src/gold/`) | Done; validated on all 181 months |
-| MongoDB serving database (replaces PostgreSQL) | Done; global hourly collection loading |
+| MongoDB serving database (replaces PostgreSQL) | Done; global hourly keeps the last 12 Gold months, older ones are read from Gold |
 | Streamlit dashboard (`src/dashboard/`) | Running locally |
 | Lite Docker stack (`scripts/stack.sh`) | Written; not yet measured |
 | WAQI and OpenWeather in Gold | To be built ([see below](#to-be-built)) |
@@ -76,7 +76,7 @@ tests/                       pytest suite for the Gold, AQI and fault-injection 
 scripts/stack.sh             starts and stops the Docker stacks in order
 scripts/chaos_batch.sh       one chaos run: inject, Silver, R14, evaluate (in the Spark container)
 scripts/experiments/          big-data experiments: velocity, exactly-once, memory, reprocessing, schema
-docs/                        fault-tolerance report, fault injection, big-data experiments
+docs/                        topic docs, indexed in docs/README.md
 loadtest/locustfile.py       Locust load for the live fault-tolerance demo (docker-compose.loadtest.yml)
 openaq_lake/                 local data lake: Near-Silver, Silver, Gold, reports, chaos runs (git-ignored)
 prepare_shard.ipynb          splits the archive manifest into 30 shards for Kaggle

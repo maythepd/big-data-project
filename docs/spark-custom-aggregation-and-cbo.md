@@ -14,6 +14,9 @@ Two Spark experiments on one full month of Gold (October 2026, 9.25 M PM2.5/PM10
 - **The UDAFs are slower:** 2.5–3.1× for NowCast and 14–19× for median + MAD, at 2, 4 and 6
   cores. Production therefore keeps the built-ins. The UDAFs stay as a readable reference
   implementation and as a test oracle.
+- **The AQI pandas UDF is the opposite case:** a scalar UDF over one column (the breakpoint
+  table as a NumPy lookup) is 1.8× faster than the 12-branch `CASE` expression and gives
+  identical tables, so the AQI build now uses it by default.
 - **`percentile_approx` is not cheaper than the exact `median`** on these groups (24 values per
   day), and it can be far off. Its mean error is 0.33 µg/m³, but its largest error is
   324.8 µg/m³. Gold keeps the exact median.
@@ -58,6 +61,26 @@ spark-submit --master local[4] --driver-memory 3g src/gold/compare_custom_aggreg
     --run-id custom_aggregations_2026_10_c4 --month 2026-10
 # -> reports/<run>/comparison.json (times, checks, outlier counts), reports/<run>/plans/*.txt
 ```
+
+### AQI: pandas UDF against the built-in expression
+
+`build_aqi_daily.py --aqi-impl` chooses how the US and Vietnam indices are computed from the
+breakpoint tables: `aqi.index_pandas` (a scalar pandas UDF with `searchsorted`) or
+`aqi.index_builtin` (one `CASE` branch per breakpoint segment). Both ran on 2026-10 with the
+settings of the late-data rebuild (2 cores, 3 GB, 1 M rows per file):
+
+| Step | Built-in | pandas UDF |
+|---|---|---|
+| Hourly AQI (8,672,767 rows) | 290.7 s | 164.0 s (1.8×) |
+| Daily tables | 82.9 s | 60.4 s |
+| Whole job | 950 s | 677 s |
+
+The three output tables were equal row for row in both directions (`exceptAll`, without the
+`build_run_id` column). The rolling means before the AQI step use the same code in both runs;
+their time (527 s and 413 s) differs because the second run read the hourly Gold from the page
+cache. Why the expression is slower is not verified; a likely cause is its size (6 pollutants ×
+2 standards × up to 8 segments), since Spark gives up whole-stage code generation for very large
+methods. The UDF is now the default; `--aqi-impl builtin` stays for comparison.
 
 ## E2: cost-based join reordering
 
