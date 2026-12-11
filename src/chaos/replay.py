@@ -31,7 +31,6 @@ import time
 
 import pyarrow as pa
 import pyarrow.compute as pc
-import pyarrow.dataset as ds
 import pyarrow.parquet as pq
 
 if __package__ in (None, ""):
@@ -67,14 +66,29 @@ def uniform(seed, *parts):
     return int.from_bytes(h, "big") / 2 ** 64
 
 
-def load(month, start, hours, limit):
-    """Silver rows of [start, start + hours), ordered by event time."""
+def load(month, start, hours, limit, parameters=None, location_share=1.0, seed=7, columns=COLUMNS):
+    """Silver rows of [start, start + hours), ordered by event time; optionally only some
+    parameters and a fixed sample of locations."""
     year, mon = map(int, month.split("-"))
     root = LAKE / "silver" / "measurements" / f"year={year}" / f"month={mon}"
     t0 = start.replace(tzinfo=None)
     flt = (pc.field("datetime_utc") >= pa.scalar(t0, pa.timestamp("ns"))) & \
           (pc.field("datetime_utc") < pa.scalar(t0 + timedelta(hours=hours), pa.timestamp("ns")))
-    table = ds.dataset(root, format="parquet").to_table(columns=COLUMNS, filter=flt)
+    if parameters:
+        flt = flt & pc.field("parameter_raw").isin(parameters)
+    # file by file, batch by batch: a Silver file is one ~9 M-row row group without time statistics,
+    # so a dataset scan decodes whole files (5 GB+ for a 6 h slice)
+    parts = []
+    for f in sorted(root.glob("*.parquet")):
+        for b in pq.ParquetFile(f).iter_batches(batch_size=64 * 1024, columns=columns, use_threads=False):
+            t = pa.Table.from_batches([b]).filter(flt)
+            if t.num_rows:
+                parts.append(t)
+    table = pa.concat_tables(parts)
+    if location_share < 1:
+        ids = pc.unique(table["location_id"]).to_pylist()
+        keep = [i for i in ids if uniform(seed, "location", i) < location_share]
+        table = table.filter(pc.is_in(table["location_id"], pa.array(keep, table["location_id"].type)))
     table = table.sort_by([("datetime_utc", "ascending"), ("sensors_id", "ascending")])
     if limit:
         table = table.slice(0, limit)
@@ -159,6 +173,8 @@ def main():
     p.add_argument("--start", default="2025-01-10T00:00:00", help="first event time (UTC)")
     p.add_argument("--hours", type=float, default=6, help="event-time span to replay")
     p.add_argument("--limit", type=int, help="at most this many Silver rows")
+    p.add_argument("--parameters", help="only these parameter_raw values, e.g. pm25,pm10")
+    p.add_argument("--location-share", type=float, default=1.0, help="fixed sample of locations (seeded)")
     p.add_argument("--topic", default="air-quality-replay")
     p.add_argument("--partitions", type=int, default=6, help="only when the topic is created")
     p.add_argument("--rate", type=float, default=0, help="messages per second; 0 = unthrottled")
@@ -178,7 +194,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     start = datetime.fromisoformat(args.start).replace(tzinfo=timezone.utc)
     shares = parse_variants(args.variants)
-    rows = load(args.month, start, args.hours, args.limit)
+    rows = load(args.month, start, args.hours, args.limit,
+                args.parameters.split(",") if args.parameters else None, args.location_share, args.seed)
     log.info("loaded %d Silver rows from %s, %.1f hours", len(rows), args.start, args.hours)
 
     # send order: event time (+ jitter); late messages move behind the event-time cursor
