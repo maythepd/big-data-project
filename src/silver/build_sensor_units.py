@@ -2,7 +2,7 @@
 
 Combines sensor medians, temperature pair/channel checks and gas twin checks into one
 action per (sensors_id, parameter, units): relabel_ppm, relabel_f, relabel_c or suspect.
-Thresholds: config/silver_rules_v1.yaml `unit_check`, `unit_relabel`.
+Thresholds: config/silver_rules_v1_3.yaml `unit_check`, `unit_relabel`.
 """
 
 import argparse

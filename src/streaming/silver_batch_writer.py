@@ -13,7 +13,7 @@ from pathlib import Path
 from pyspark import StorageLevel
 from pyspark.sql import functions as F, types as T
 
-from src.silver.rules import DEFAULT_RULES, apply_rules, dedup, finalize, load_rules
+from src.silver.rules import DEFAULT_RULES, apply_rules, conflict_evidence, dedup, finalize, integer_id, load_rules
 
 KEY = ["source", "sensors_id", "datetime_utc"]
 EVENT_SCHEMA = T.StructType([
@@ -44,18 +44,18 @@ def decode(messages):
          .when(F.col("source") != "openaq", "unsupported_source")
          .when(F.col("schema_version").isNull() | ~F.col("schema_version").isin(*ACCEPTED_SCHEMA_VERSIONS),
                "legacy_message")
-         .when(F.col("sensors_id").cast("long").isNull(), "no_sensor_id"))
-    return (df.withColumn("location_id", F.col("location_id").cast("long").cast("string"))
-              .withColumn("sensors_id", F.col("sensors_id").cast("long").cast("string"))
+         .when(integer_id("sensors_id").isNull(), "no_sensor_id"))
+    return (df.withColumn("location_id", integer_id("location_id").cast("string"))
+              .withColumn("sensors_id", integer_id("sensors_id").cast("string"))
               .withColumn("value", F.col("value_raw"))
               .withColumn("units", F.col("units_raw"))
               .withColumn("parameter", F.col("parameter_raw"))
               .drop("value_raw")
               .withColumn("datetime", F.coalesce("datetime_local_raw", "datetime"))
               .withColumn("datetime_ts", F.try_to_timestamp("datetime"))
-              .withColumn("value_num", F.col("value").cast("double"))
-              .withColumn("lat_num", F.col("lat").cast("double"))
-              .withColumn("lon_num", F.col("lon").cast("double"))
+              .withColumn("value_num", F.expr("try_cast(value AS DOUBLE)"))
+              .withColumn("lat_num", F.expr("try_cast(lat AS DOUBLE)"))
+              .withColumn("lon_num", F.expr("try_cast(lon AS DOUBLE)"))
               .withColumn("location", F.col("location_name"))
               # zero-padded so R13 dedup's tie-break (oldest source_block first) orders offsets as
               # numbers: unpadded, "...:1000" sorted before "...:999" and a retry copy beat the original
@@ -68,27 +68,13 @@ def quarantine_frame(df, reason):
     return df.select("source", "station_id", *PROVENANCE, reason.alias("quarantine_reason"))
 
 
-def clean_batch(messages, rules, dim, build_utc, run_id, sensor_units=None):
+def clean_batch(messages, rules, dim, build_utc, run_id, sensor_units=None, *, evidence=False):
     decoded = decode(messages)
     envelope_bad = decoded.filter(F.col("envelope_reason").isNotNull())
     eligible = decoded.filter(F.col("envelope_reason").isNull()).drop("envelope_reason")
     measured, bad_keys = apply_rules(eligible, rules, dim, build_utc, sensor_units)
-    # Historical data had no nonfinite numeric values. Streaming explicitly
-    # handles missing, nonnumeric, NaN and infinity without changing v1 history.
-    number = F.col("value_num")
-    extra_flag = (F.when(F.col("value_raw").isNull(), "value_missing")
-                  .when(number.isNull(), "value_not_numeric")
-                  .when(F.isnan(number) | (F.abs(number) == float("inf")), "value_nonfinite"))
-    measured = measured.withColumn("_numeric_issue", extra_flag)
-    # Include stream-only hard failures in the shared tie-break's hard priority.
-    measured = measured.withColumn("extreme", F.col("extreme") | F.col("_numeric_issue").isNotNull())
-    measured = measured.withColumn("value", F.when(F.col("_numeric_issue").isNull(), F.col("value")))
-    ranked, keep = dedup(measured.repartition("sensors_id"))
+    ranked, keep = dedup(measured.repartition("_sensor_key"), rules)
     out = finalize(ranked.filter(keep))
-    # 'extreme' is only appropriate for actual extreme raw values.
-    out = out.withColumn("dq_flags", F.when(F.col("_numeric_issue").isNotNull(),
-        F.array_union(F.array_remove("dq_flags", "extreme"), F.array("_numeric_issue")))
-        .otherwise(F.col("dq_flags")))
     local = F.col("datetime")
     offset = F.regexp_extract(local, r"([+-])(\d{2}):-?(\d{2})$", 0)
     minutes = (F.regexp_extract(local, r"([+-])(\d{2}):-?(\d{2})$", 2).cast("int") * 60
@@ -110,6 +96,8 @@ def clean_batch(messages, rules, dim, build_utc, run_id, sensor_units=None):
     )
     quarantine = quarantine_frame(envelope_bad, F.col("envelope_reason")).unionByName(
         quarantine_frame(bad_keys, F.col("quarantine_reason")))
+    if evidence:
+        return out, quarantine, conflict_evidence(ranked)
     return out, quarantine
 
 
@@ -117,13 +105,15 @@ class SilverStreamWriter:
     def __init__(self, spark, root, rules_path=DEFAULT_RULES, dim_path=None, sensor_units_path=None):
         self.spark, self.root = spark, root.rstrip("/")
         self.rules = load_rules(rules_path)
+        if self.rules.get("numeric_quality") != "strict":
+            raise ValueError("Use the original writer for historical streaming contracts")
         self.rules_hash = hashlib.sha256(Path(rules_path).read_bytes()).hexdigest()
         self.path = spark._jvm.org.apache.hadoop.fs.Path
         self.fs = self.path(self.root).getFileSystem(spark._jsc.hadoopConfiguration())
         if self.fs.getUri().getScheme() not in ("file", "hdfs"):
             raise ValueError("Atomic Silver publication requires file:// or hdfs://")
         self.fs.mkdirs(self.path(self.root))
-        contract = {"pipeline": "openaq-stream-v1", "rules_sha256": self.rules_hash,
+        contract = {"pipeline": "openaq-stream-v1.3", "rules_sha256": self.rules_hash,
                     "dim_location": dim_path, "sensor_units": sensor_units_path}
         contract_path = f"{self.root}/_contract.json"
         if self.exists(contract_path):
@@ -198,12 +188,14 @@ class SilverStreamWriter:
         if self.exists(stage):
             self.fs.delete(self.path(stage), True)
         build_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        run_id = f"stream_v1_batch_{batch_id}"
-        out, q = clean_batch(batch, self.rules, self.dim, build_utc, run_id, self.sensor_units)
+        run_id = f"stream_v1_3_batch_{batch_id}"
+        out, q, evidence = clean_batch(batch, self.rules, self.dim, build_utc, run_id,
+                                       self.sensor_units, evidence=True)
         out = out.persist(StorageLevel.MEMORY_AND_DISK)
         try:
             before = out.count()
             duplicates = conflicts = 0
+            blocked = out.filter(F.array_contains("dq_flags", "duplicate_conflict")).select(*KEY)
             if self.batch_paths():
                 previous = self.read_measurements()
                 # Restrict the cross-batch lookup to months touched by this batch.
@@ -211,12 +203,22 @@ class SilverStreamWriter:
                 previous = previous.filter((F.col("year") * 100 + F.col("month")).isin(months))
                 old = previous.select(*KEY, F.col("parameter").alias("_old_parameter"),
                     F.col("unit").alias("_old_unit"), F.col("value").alias("_old_value"),
+                    F.col("location_id").alias("_old_location"), F.col("lat").alias("_old_lat"),
+                    F.col("lon").alias("_old_lon"), F.col("dq_status").alias("_old_status"),
                     F.lit(True).alias("_exists"))
                 joined = out.join(old, KEY, "left")
                 duplicate = F.col("_exists").isNotNull()
                 conflict = duplicate & (~F.col("parameter").eqNullSafe(F.col("_old_parameter"))
                     | ~F.col("unit").eqNullSafe(F.col("_old_unit"))
-                    | ~F.col("value").eqNullSafe(F.col("_old_value")))
+                    | ~F.col("value").eqNullSafe(F.col("_old_value"))
+                    | ~F.col("location_id").eqNullSafe(F.col("_old_location"))
+                    | ~F.col("lat").eqNullSafe(F.col("_old_lat"))
+                    | ~F.col("lon").eqNullSafe(F.col("_old_lon")))
+                # A bad retry must not invalidate a usable committed value. Two
+                # competing usable observations invalidate the key for Gold.
+                ambiguous = (conflict & (F.col("_old_status") != "invalid")
+                             & (F.col("dq_status") != "invalid"))
+                blocked = blocked.unionByName(joined.filter(ambiguous).select(*KEY))
                 duplicates = joined.filter(duplicate).count()
                 conflict_rows = joined.filter(conflict)
                 conflicts = conflict_rows.count()
@@ -230,6 +232,10 @@ class SilverStreamWriter:
             fresh.coalesce(1).sortWithinPartitions("sensors_id", "datetime_utc").write.option(
                 "compression", "zstd").parquet(f"{stage}/measurements")
             q.coalesce(1).write.option("compression", "zstd").parquet(f"{stage}/quarantine")
+            evidence.coalesce(1).write.parquet(f"{stage}/conflicts")
+            blocked.distinct().coalesce(1).write.parquet(f"{stage}/blocked_keys")
+            blocked_count = self.spark.read.parquet(f"{stage}/blocked_keys").count()
+            candidate_count = self.spark.read.parquet(f"{stage}/conflicts").count()
             written = self.spark.read.parquet(f"{stage}/measurements")
             statuses = {r["dq_status"]: r["count"] for r in written.groupBy("dq_status").count().collect()}
             silver_rows = sum(statuses.values())
@@ -247,7 +253,8 @@ class SilverStreamWriter:
                 "silver": silver_rows, "quarantine": q_rows, "dedup_removed": removed,
                 "cross_batch_duplicates": duplicates, "conflicts": conflicts,
                 "status_totals": statuses, "quarantine_reasons": q_reasons, "flags": flags,
-                "within_batch_candidates": before}
+                "within_batch_candidates": before, "conflict_candidates": candidate_count,
+                "blocked_keys": blocked_count}
             if removed < 0:
                 raise RuntimeError("Silver batch reconciliation failed")
             self.write_json(f"{stage}/report.json", report)

@@ -37,7 +37,7 @@ FAULTS = [
     Fault("sentinel", "row", 5e-4, "sentinel", "value replaced by the -999 no-data code"),
     Fault("out_of_range", "row", 5e-4, "above_max", "value far above any physical bound", PM + GASES),
     Fault("spike", "row", 5e-4, "spike", "one reading 10x its level plus a jump (within the hard bound)", PM),
-    Fault("bad_number", "row", 5e-4, None, "decimal comma: '12.5' sent as '12,5', unparseable"),
+    Fault("bad_number", "row", 5e-4, "value_not_numeric", "decimal comma: '12.5' sent as '12,5', unparseable"),
     Fault("unknown_parameter", "row", 5e-4, "unknown_parameter", "parameter spelled 'pm2.5'", ("pm25",)),
     Fault("unit_alias", "row", 5e-4, "unit_unconverted", "unit spelled 'ug/m3'"),
     Fault("future_ts", "row", 5e-4, "ts_out_of_range", "timestamp two years ahead"),

@@ -1,0 +1,132 @@
+{
+  "config_sha256": "d68edbd5ca5d699b4312e934a8d6249773257a1eb04d42b42c9e44def1919d60",
+  "observed": {
+    "2025-01": {
+      "counts": {
+        "blocked_marked_valid": 0,
+        "coord_invalid": 10,
+        "flatline": 1159,
+        "invalid": 644,
+        "negative_small": 1969,
+        "sentinel": 644,
+        "spike": 6,
+        "suspect": 2967,
+        "unit_suspect": 249,
+        "unit_unconverted": 712,
+        "valid": 100938,
+        "value_invariant_errors": 0
+      },
+      "windows": 25
+    },
+    "2026-10": {
+      "counts": {
+        "blocked_marked_valid": 0,
+        "flatline": 2869,
+        "spike": 3,
+        "suspect": 11265,
+        "unit_relabeled": 7115,
+        "unit_suspect": 736,
+        "unit_unconverted": 731,
+        "valid": 271306,
+        "value_invariant_errors": 0
+      },
+      "windows": 36
+    }
+  },
+  "paired": {
+    "bad_lat": {
+      "excluded": 0,
+      "flagged": 61,
+      "keys": 61,
+      "stream_diff": 0
+    },
+    "bias": {
+      "excluded": 0,
+      "flagged": 0,
+      "keys": 61,
+      "stream_diff": 0
+    },
+    "conflict": {
+      "excluded": 61,
+      "flagged": 61,
+      "keys": 61,
+      "stream_diff": 0
+    },
+    "control": {
+      "excluded": 0,
+      "flagged": 0,
+      "keys": 61,
+      "stream_diff": 0
+    },
+    "missing": {
+      "excluded": 61,
+      "flagged": 61,
+      "keys": 61,
+      "stream_diff": 0
+    },
+    "nonfinite": {
+      "excluded": 61,
+      "flagged": 61,
+      "keys": 61,
+      "stream_diff": 0
+    },
+    "range": {
+      "excluded": 61,
+      "flagged": 61,
+      "keys": 61,
+      "stream_diff": 0
+    },
+    "repeat": {
+      "excluded": 0,
+      "flagged": 61,
+      "keys": 61,
+      "stream_diff": 0
+    },
+    "scale_down": {
+      "excluded": 0,
+      "flagged": 0,
+      "keys": 61,
+      "stream_diff": 0
+    },
+    "sentinel": {
+      "excluded": 61,
+      "flagged": 61,
+      "keys": 61,
+      "stream_diff": 0
+    },
+    "swap": {
+      "excluded": 0,
+      "flagged": 35,
+      "keys": 61,
+      "stream_diff": 0
+    },
+    "text": {
+      "excluded": 61,
+      "flagged": 61,
+      "keys": 61,
+      "stream_diff": 0
+    }
+  },
+  "temporal": {
+    "control": {
+      "batch_flagged": 0,
+      "stream_flagged": 0,
+      "windows": 61
+    },
+    "held": {
+      "batch_flagged": 61,
+      "stream_flagged": 61,
+      "windows": 61
+    },
+    "moderate": {
+      "batch_flagged": 0,
+      "stream_flagged": 0,
+      "windows": 61
+    },
+    "spike": {
+      "batch_flagged": 61,
+      "stream_flagged": 61,
+      "windows": 61
+    }
+  }
+}

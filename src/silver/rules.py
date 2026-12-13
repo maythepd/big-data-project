@@ -1,4 +1,4 @@
-"""Silver rules R01-R14 as DataFrame transformations (config/silver_rules_v1.yaml).
+"""Silver rules R01-R15 as DataFrame transformations (config/silver_rules_v1_3.yaml).
 
 Shared by the EDA checks and the Silver build, so measured impact matches the output.
 """
@@ -8,7 +8,7 @@ from pathlib import Path
 import yaml
 from pyspark.sql import functions as F
 
-DEFAULT_RULES = Path(__file__).resolve().parents[2] / "config" / "silver_rules_v1.yaml"
+DEFAULT_RULES = Path(__file__).resolve().parents[2] / "config" / "silver_rules_v1_3.yaml"
 
 
 def load_rules(path=DEFAULT_RULES):
@@ -107,9 +107,10 @@ def value_flags(df, rules):
               .drop("invalid_pair", "b_min", "b_max", "b_negmin"))
 
 
-# ---------- full rule set R01-R14, applied in this order ----------
+# ---------- R01-R15 (numeric quality is checked before ranking) ----------
 
-HARD_FLAGS = ["ts_out_of_range", "invalid_pair", "sentinel", "extreme",
+NUMERIC_FLAGS = ["value_missing", "value_not_numeric", "value_nonfinite"]
+HARD_FLAGS = NUMERIC_FLAGS + ["duplicate_conflict", "ts_out_of_range", "invalid_pair", "sentinel", "extreme",
               "below_min", "above_max", "unknown_parameter"]
 SOFT_FLAGS = ["negative_small", "unit_unconverted", "unit_suspect", "unit_relabeled", "spike", "flatline"]
 INFO_FLAGS = ["datetime_offset_repaired", "coord_invalid", "coord_filled", "dup_resolved"]
@@ -120,13 +121,20 @@ def _nonblank(name):
     return F.col(name).isNotNull() & (F.length(F.trim(F.col(name))) > 0)
 
 
-def quarantine_reason():
+def integer_id(name):
+    """Spark's cast to long silently truncates fractional text, aliasing distinct keys."""
+    text = F.trim(F.col(name).cast("string"))
+    return F.when(text.rlike(r"^[+-]?[0-9]+$"), F.expr(f"try_cast(`{name}` AS BIGINT)"))
+
+
+def quarantine_reason(strict=False):
     """R01 / R03: rows that cannot be represented as a measurement."""
     split_head = (_nonblank("location_id") & ~_nonblank("datetime") & ~_nonblank("parameter")
                   & ~_nonblank("value_raw"))
     shifted = (F.trim(F.col("parameter")).rlike(NUMERIC_PATTERN)
                | F.lower(F.trim(F.col("units"))).isin("pm25", "pm10", "pm1", "no2", "o3", "co", "so2"))
-    no_key = (F.col("sensors_id").cast("long").isNull() | F.col("location_id").cast("long").isNull()
+    key = integer_id if strict else lambda name: F.col(name).cast("long")
+    no_key = (key("sensors_id").isNull() | key("location_id").isNull()
               | F.col("datetime_utc").isNull())
     return (F.when(split_head | shifted, F.lit("multiline_split_record"))
              .when(no_key, F.lit("no_key")))
@@ -135,12 +143,12 @@ def quarantine_reason():
 def repaired_datetime():
     """R02: "+HH:-MM" -> "+HH:MM" (Newfoundland offsets)."""
     fixed = F.regexp_replace(F.col("datetime"), r"([+-]\d{2}):-(\d{2})$", "$1:$2")
-    return F.to_timestamp(fixed)
+    return F.try_to_timestamp(fixed)
 
 
-def valid_coordinate():
+def valid_coordinate(latitude="lat_num", longitude="lon_num"):
     """R11: same definition as build_location_reference.py."""
-    lat, lon = F.col("lat_num"), F.col("lon_num")
+    lat, lon = F.col(latitude), F.col(longitude)
     fin = lambda c: c.isNotNull() & ~F.isnan(c) & (F.abs(c) != float("inf"))
     return (fin(lat) & fin(lon) & lat.between(-90, 90) & lon.between(-180, 180)
             & (lat != lon) & ~((lat == 0) & (lon == 0)))
@@ -152,7 +160,7 @@ def prepare(df, rules, build_utc):
     df = df.withColumn("datetime_utc", F.coalesce(F.col("datetime_ts"), repaired_datetime()))
     df = df.withColumn("datetime_offset_repaired",
                        F.col("datetime_ts").isNull() & F.col("datetime_utc").isNotNull())
-    df = df.withColumn("quarantine_reason", quarantine_reason())
+    df = df.withColumn("quarantine_reason", quarantine_reason(rules.get("identity_policy") == "integer_only"))
     lo = F.to_timestamp(F.lit(rules["time_range"]["min_utc"]))
     return df.withColumn("ts_out_of_range", F.coalesce(
         (F.col("datetime_utc") < lo) | (F.col("datetime_utc") > F.lit(build_utc).cast("timestamp")),
@@ -161,7 +169,7 @@ def prepare(df, rules, build_utc):
 
 def coordinates(df, dim_location):
     """R11: keep valid row coordinates, else fixed-location reference, else null."""
-    ref = dim_location.filter(F.col("location_kind") == "fixed").select(
+    ref = dim_location.filter((F.col("location_kind") == "fixed") & valid_coordinate("lat_ref", "lon_ref")).select(
         "location_id", "lat_ref", "lon_ref")
     df = df.join(F.broadcast(ref), "location_id", "left")
     ok = valid_coordinate()
@@ -188,13 +196,13 @@ def flatline_kind(df, rules):
     """
     from pyspark.sql import Window
     fl = rules["soft_outliers"]["flatline"]
-    w = Window.partitionBy("sensors_id").orderBy("datetime_utc")
+    w = Window.partitionBy("sensors_id", "parameter").orderBy("datetime_utc")
     new = F.coalesce(F.col("value") != F.lag("value").over(w), F.lit(True))
     df = df.withColumn("_run", F.sum(new.cast("int")).over(w))
-    run = Window.partitionBy("sensors_id", "_run")
+    run = Window.partitionBy("sensors_id", "parameter", "_run")
     df = (df.withColumn("_readings", F.count("*").over(run))
-            .withColumn("_hours", (F.max("datetime_utc").over(run).cast("long")
-                                   - F.min("datetime_utc").over(run).cast("long")) / 3600.0))
+            .withColumn("_hours", (F.unix_micros(F.max("datetime_utc").over(run))
+                                   - F.unix_micros(F.min("datetime_utc").over(run))) / 3_600_000_000.0))
     v, hours = F.col("value"), F.col("_hours")
     floor = _per_parameter(fl["floor"])
     # only parameters with a small-negative band use negative "no data" codes
@@ -215,15 +223,15 @@ def spike_kind(df, rules):
     """
     from pyspark.sql import Window
     sp = rules["soft_outliers"]["spike"]
-    w = Window.partitionBy("sensors_id").orderBy("datetime_utc")
-    sh = Window.partitionBy("sensors_id", "_hour")
+    w = Window.partitionBy("sensors_id", "parameter").orderBy("datetime_utc")
+    sh = Window.partitionBy("sensors_id", "parameter", "_hour")
     df = (df.withColumn("_hour", F.date_trunc("hour", "datetime_utc").cast("long"))
             .withColumn("_hour_median", F.median("value").over(sh))
             .withColumn("_hour_n", F.count("*").over(sh)))
     # one entry per hour in the neighbour lists
     first = F.coalesce(F.lag("_hour").over(w) != F.col("_hour"), F.lit(True))
     df = df.withColumn("_hour_entry", F.when(first, F.col("_hour_median")))
-    t = Window.partitionBy("sensors_id").orderBy("_hour")
+    t = Window.partitionBy("sensors_id", "parameter").orderBy("_hour")
     df = (df.withColumn("_nb", F.array_sort(F.concat(
                 F.collect_list("_hour_entry").over(t.rangeBetween(-3 * 3600, -1)),
                 F.collect_list("_hour_entry").over(t.rangeBetween(1, 3 * 3600)))))
@@ -255,22 +263,52 @@ def with_temporal_flags(df):
     return df.withColumn("dq_flags", arr).withColumn("dq_status", status).drop("spike", "flatline")
 
 
+def numeric_issue():
+    """R15. Never guess a decimal separator or silently accept NaN and infinities."""
+    raw = F.col("value_raw")
+    parsed = F.col("value_num")
+    converted = F.col("value_std")
+    return (F.when(raw.isNull() | raw.rlike(r"^\s*$"), "value_missing")
+             .when(parsed.isNull(), "value_not_numeric")
+             .when(F.isnan(parsed) | (F.abs(parsed) == float("inf"))
+                   | F.isnan(converted) | (F.abs(converted) == float("inf")), "value_nonfinite")
+             .when(~F.trim(raw).rlike(NUMERIC_PATTERN) | converted.isNull(), "value_not_numeric"))
+
+
+def invalid_value():
+    """Validate the published value/status invariant, including suspect rows."""
+    value = F.col("value")
+    return (F.isnan(value) | (F.abs(value) == float("inf"))
+            | ((F.col("dq_status") == "invalid") != value.isNull()))
+
+
 def apply_rules(df, rules, dim_location, build_utc, sensor_units=None):
     """Return (measurements, quarantine) before dedup (R13)."""
     df = prepare(df, rules, build_utc)
     quarantine = df.filter(F.col("quarantine_reason").isNotNull())
     df = df.filter(F.col("quarantine_reason").isNull())
+    if rules.get("identity_policy") == "integer_only":
+        for name in ("sensors_id", "location_id"):
+            df = df.withColumn(name, F.col(name).cast("long").cast("string"))
     df = value_flags(normalize_units(df, rules, sensor_units), rules)
     df = (df.withColumnRenamed("v_sentinel", "sentinel").withColumnRenamed("v_extreme", "extreme")
             .withColumnRenamed("v_invalid_pair", "invalid_pair")
             .withColumnRenamed("v_below_min", "below_min").withColumnRenamed("v_above_max", "above_max")
             .withColumnRenamed("v_negative_small", "negative_small")
             .withColumnRenamed("v_unknown_parameter", "unknown_parameter"))
+    df = df.withColumn("duplicate_conflict", F.lit(False))
+    issue = numeric_issue() if rules.get("numeric_quality") == "strict" else F.lit(None)
+    for flag in NUMERIC_FLAGS:
+        df = df.withColumn(flag, issue.eqNullSafe(F.lit(flag)))
     hard = reduce_or([F.col(f) for f in HARD_FLAGS])
     df = df.withColumn("value", F.when(hard, F.lit(None).cast("double")).otherwise(F.col("value_std")))
     # R14 runs later on the built Silver (flag_temporal_outliers.py)
     df = df.withColumn("spike", F.lit(False)).withColumn("flatline", F.lit(False))
     df = coordinates(df, dim_location)
+    # Give all ranking windows a single named partition key. Repeated casts
+    # otherwise introduce separate exchanges for each window in Spark 3.5.
+    if rules.get("duplicate_policy") == "exclude_ambiguous":
+        df = df.withColumn("_sensor_key", F.col("sensors_id").cast("long"))
     return df, quarantine
 
 
@@ -281,14 +319,52 @@ def reduce_or(columns):
     return out
 
 
-def dedup(df):
-    """R13: one row per (sensors_id, datetime_utc); prefer non-hard, valued, oldest block."""
+def dedup(df, rules=None):
+    """Rank a sensor/time group and flag conflicting observations at the best priority.
+
+    Kafka offsets identify delivery order, not a better observation. In historical
+    data the earliest source block stays authoritative among equally usable rows.
+    The final order selects a reproducible audit representative only.
+    """
     from pyspark.sql import Window
     hard = reduce_or([F.col(f) for f in HARD_FLAGS])
-    key = Window.partitionBy("sensors_id", "datetime_utc")
-    order = key.orderBy(hard.asc(), F.col("value").isNull().asc(), F.col("source_block").asc())
-    df = df.withColumn("dup_count", F.count("*").over(key)).withColumn("_rn", F.row_number().over(order))
-    return df.withColumn("dup_resolved", F.col("dup_count") > 1), F.col("_rn") == 1
+    strict = rules is None or rules.get("duplicate_policy") == "exclude_ambiguous"
+    if strict and "_sensor_key" not in df.columns:
+        df = df.withColumn("_sensor_key", F.col("sensors_id").cast("long"))
+    key = Window.partitionBy("_sensor_key" if strict else "sensors_id", "datetime_utc")
+    priority = [hard.asc(), F.col("value").isNull().asc()]
+    df = df.withColumn("dup_count", F.count("*").over(key))
+    if not strict:
+        order = key.orderBy(*priority, "source_block")
+    else:
+        if "kafka_offset" not in df.columns:
+            priority.append(F.col("source_block").asc_nulls_last())
+        df = df.withColumn("_priority", F.rank().over(key.orderBy(*priority)))
+        # A struct keeps nulls comparable and avoids collecting an unbounded array.
+        observation = F.struct(F.col("location_id").cast("long"), "parameter_std", "unit_std", "value", "lat", "lon")
+        candidate = F.when((F.col("_priority") == 1) & ~hard, observation)
+        df = (df.withColumn("_lo", F.min(candidate).over(key))
+                .withColumn("_hi", F.max(candidate).over(key))
+                .withColumn("duplicate_conflict", ~F.col("_lo").eqNullSafe(F.col("_hi")))
+                .drop("_lo", "_hi"))
+        # Use original columns, never a partition ID or an input row number.
+        fields = ["source_block", "sensors_id", "location_id", "parameter_std", "unit_std", "value",
+                  "lat", "lon", "value_raw", "parameter", "units", "datetime",
+                  "location", "lat_num", "lon_num", "coord_source", "raw_json",
+                  "value_num", "datetime_offset_repaired", "kafka_timestamp"]
+        order = key.orderBy("_priority", *[F.col(c).asc_nulls_last() for c in fields if c in df.columns])
+    df = df.withColumn("_rn", F.row_number().over(order))
+    return df.withColumn("dup_resolved", (F.col("dup_count") > 1) & ~F.col("duplicate_conflict")), F.col("_rn") == 1
+
+
+def conflict_evidence(ranked):
+    """All candidates, including the invalidated representative. Never count as extra inputs."""
+    fields = ["sensors_id", "datetime_utc", "location_id", "location", "datetime",
+              "parameter", "units", "value_raw", "value_num", "lat_num", "lon_num",
+              "parameter_std", "unit_std", "value", "lat", "lon", "source_block",
+              "_priority", "_rn", "dup_count", "raw_json", "kafka_topic",
+              "kafka_partition", "kafka_offset"]
+    return ranked.filter("duplicate_conflict").select(*[c for c in fields if c in ranked.columns])
 
 
 def finalize(df):
@@ -297,4 +373,5 @@ def finalize(df):
     arr = F.filter(F.array(*[F.when(F.col(f), F.lit(f)) for f in flags]), lambda x: x.isNotNull())
     status = (F.when(reduce_or([F.col(f) for f in HARD_FLAGS]), "invalid")
                .when(reduce_or([F.col(f) for f in SOFT_FLAGS]), "suspect").otherwise("valid"))
-    return df.withColumn("dq_flags", arr).withColumn("dq_status", status)
+    return (df.withColumn("dq_flags", arr).withColumn("dq_status", status)
+            .withColumn("value", F.when(F.col("dq_status") != "invalid", F.col("value"))))

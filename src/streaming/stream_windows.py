@@ -41,7 +41,8 @@ def readings(spark, topic, max_offsets, min_partitions=None):
     m = F.from_json(F.col("value").cast("string"), MESSAGE)
     return (raw.select(m.alias("m")).select("m.*")
             .withColumn("event_time", F.try_to_timestamp("datetime")).drop("datetime")
-            .where(F.col("value").isNotNull() & F.col("event_time").isNotNull()
+            .where(F.col("value").isNotNull() & ~F.isnan("value") & (F.abs("value") != float("inf"))
+                   & F.col("event_time").isNotNull()
                    & F.col("station_id").isNotNull() & F.col("parameter").isNotNull()))
 
 

@@ -3,9 +3,16 @@
 One file per topic, grouped by the parts of the project guideline.
 
 ## Spark batch processing
+- [RC2 scoped Silver, Gold and AQI reconciliation](rc2-shadow.md)
+
+- [Decision on R11, unit checks and R14, with the historical identity scan](rule-review.md)
+
+- [Silver v1.3 RC2 stability review and WSL safeguards](silver-stability.md)
 
 | File | Topic |
 |---|---|
+| [silver-history.md](silver-history.md) | Full R13 and R15 scan, affected months and direct AQI impact |
+| [transformation-audit.md](transformation-audit.md) | Silver and Gold transformations, duplicate conflicts, PM2.5 checks and Spark shuffle metrics |
 | [late-data-and-versioning.md](late-data-and-versioning.md) | Late-arriving archive data: incremental rebuild of the months it touches, lake versions, rollback |
 | [sensor-quality-control.md](sensor-quality-control.md) | Sensor quality control on Gold: neighbour comparison, stuck-sensor periods, quarantine layer |
 | [spark-custom-aggregation-and-cbo.md](spark-custom-aggregation-and-cbo.md) | Pandas UDAFs against built-in aggregations; cost-based optimizer and join reordering |

@@ -1,0 +1,15 @@
+{
+  "timestamp_repair": [
+    {
+      "legacy": null,
+      "strict": null,
+      "count": 1026150
+    },
+    {
+      "legacy": "multiline_split_record",
+      "strict": "multiline_split_record",
+      "count": 65075
+    }
+  ],
+  "invalid_fixed_references": 0
+}

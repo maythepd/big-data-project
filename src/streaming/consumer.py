@@ -29,8 +29,8 @@ ARCHIVE_CHECKPOINT = f"{ROOT}/checkpoints/stream_readings"
 LATEST_CHECKPOINT = f"{ROOT}/checkpoints/latest_readings"
 DEADLETTER_PATH = f"{ROOT}/stream/deadletter"
 DEADLETTER_CHECKPOINT = f"{ROOT}/checkpoints/deadletter"
-SILVER_ROOT = os.getenv("STREAM_SILVER_ROOT", f"{ROOT}/silver/stream/v1")
-SILVER_CHECKPOINT = os.getenv("STREAM_SILVER_CHECKPOINT", f"{ROOT}/checkpoints/silver_stream_v1")
+SILVER_ROOT = os.getenv("STREAM_SILVER_ROOT", f"{ROOT}/silver/stream/v1_3")
+SILVER_CHECKPOINT = os.getenv("STREAM_SILVER_CHECKPOINT", f"{ROOT}/checkpoints/silver_stream_v1_3")
 QUERIES = [q.strip() for q in (os.getenv("STREAM_QUERIES") or "archive,latest,silver,deadletter").split(",")
            if q.strip()]
 # backpressure: at most this many Kafka records per micro-batch (unset = everything available)
@@ -159,6 +159,7 @@ def checked(messages):
                .when(F.col("station_id").isNull(), "no_station_id")
                .when(F.col("parameter").isNull(), "no_parameter")
                .when(F.col("value").isNull(), "no_numeric_value")
+               .when(F.isnan("value") | (F.abs("value") == float("inf")), "value_nonfinite")
                .when(F.col("event_time").isNull(), "bad_datetime")
                # a future timestamp would push the watermark ahead
                .when(F.col("event_time") > F.current_timestamp() + F.expr("INTERVAL 1 HOUR"), "future_event_time"))

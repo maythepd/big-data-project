@@ -51,6 +51,8 @@ def add_rebuilds(runs):
     runs["gold_aqi_daily"] += [r for r in aqi if (REPORTS / r / "done").is_dir()]
     runs["gold_validation"] += [f"{r}_validation" for r in gold if (REPORTS / f"{r}_validation" / "checks.json").exists()]
     silver = [f"{r}_validation" for r in rebuild_runs("silver") if (REPORTS / f"{r}_validation" / "validation.json").exists()]
+    if (REPORTS / "silver_v1_3_01_validation" / "validation.json").exists():
+        runs["silver_validation"] = "silver_v1_3_01_validation"
     if silver:
         runs["silver_validation"] = silver[-1]
     runs["mongo_load"] += [m for r in gold for m in (r.removesuffix("_gold") + "_mongo", r.removesuffix("_gold") + "_mongo_global")
@@ -65,7 +67,7 @@ def done_markers(key):
     """{month: done marker} over the runs of a step, a later run replacing an earlier one."""
     out = {}
     for run in RUNS[key]:
-        for f in sorted((REPORTS / run / "done").iterdir()):
+        for f in sorted((REPORTS / run / "done").glob("*")):
             out[f.name] = read_json(f)
     return out
 
@@ -182,16 +184,19 @@ def pipeline_runs(db):
     sv = read_json(REPORTS / RUNS["silver_validation"] / "validation.json")
     if sv:
         rec = sv["checks"]["reconciliation"]
-        out.append({"stage": "Silver v1.2", "run_id": sv["run_id"], "ok": sv["ok"],
+        out.append({"stage": "Silver " + sv.get("rules_version", "v1.2"), "run_id": sv["run_id"], "ok": sv["ok"],
                     "finished_utc": sv.get("finished_utc"),
                     "numbers": {"compact_rows": rec["compact_rows"], "silver_rows": rec["silver"],
                                 "dedup_removed": rec["dedup_removed"], "quarantine": rec["quarantine"],
+                                **sv.get("quality_counts", {}),
                                 **{f"status_{k}": v for k, v in sv["status_totals"].items()}}})
     for stage, key, run_id in [(s, k, r) for s, k in [("Gold lượt 1 (station_hourly)", "gold_hourly"),
                                                       ("Gold lượt 2 (AQI, bảng ngày)", "gold_aqi_daily")]
                                for r in RUNS[k]]:
         run = read_json(REPORTS / run_id / "run.json") or {}
-        done = [read_json(f) for f in (REPORTS / run_id / "done").iterdir()]
+        if not run:
+            continue
+        done = [read_json(f) for f in (REPORTS / run_id / "done").glob("*")]
         sums = {}
         for d in done:
             for k, v in d.items():

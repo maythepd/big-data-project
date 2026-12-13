@@ -2,11 +2,12 @@
 
 Each month is read with context_hours of its neighbours, flagged (rules.py), then
 rewritten in place via staging with dq_flags/dq_status recomputed. Values never change.
-    Input : silver/measurements, config/silver_rules_v1.yaml (soft_outliers)
+    Input : silver/measurements, config/silver_rules_v1_3.yaml (soft_outliers)
     Output: silver/measurements (in place), reports/<run>/
 """
 
 import argparse
+import hashlib
 from datetime import datetime, timedelta, timezone
 import json
 import math
@@ -91,6 +92,13 @@ def main():
     args = p.parse_args()
     silver = Path(args.silver).expanduser().absolute()
     rules = load_rules(args.rules)
+    marker = silver.parent / "_rules.json"
+    if not args.dry_run:
+        if marker.exists():
+            if json.loads(marker.read_text())["sha256"] != hashlib.sha256(Path(args.rules).read_bytes()).hexdigest():
+                raise ValueError("R14 cannot relabel measurements from a different rules contract")
+        elif rules["version"] != "v1.2":
+            raise ValueError("Rebuild Silver in a separate lake before applying new temporal rules")
     hours = int(rules["soft_outliers"]["context_hours"])
     report = LAKE / "reports" / args.run_id
     parts_dir = report / "_parts"

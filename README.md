@@ -37,7 +37,8 @@ OpenAQ / WAQI / OpenWeather APIs                                                
 | Kafka cluster in Docker: 3 brokers, 3 copies of every message | Running in local OpenAQ pilot |
 | Spark streaming consumer: stream archive in HDFS and `latest_readings` in MongoDB | Local OpenAQ API → Kafka → Spark → HDFS/MongoDB verified |
 | Consumer queries restart independently; Kafka start offsets configurable | Written; tested with simulated queries |
-| OpenAQ Silver streaming with historical rules | Implemented; running with rules v1.2 |
+| OpenAQ Silver streaming with historical rules | v1.3 tested with local Spark commits. Existing deployments remain unchanged. |
+| [R13/R15 and validation](docs/transformation-audit.md) | v1.3 isolated pilot, pending migration decision |
 | Historical Silver v1.2 (rules R01–R14, `src/silver/`) | Done; 3.1 billion rows, reconciliation exact |
 | Gold v1: station × hour, US EPA and Vietnam AQI, daily tables (`src/gold/`) | Done; validated on all 181 months |
 | MongoDB serving database (replaces PostgreSQL) | Done; global hourly keeps the last 12 Gold months, older ones are read from Gold |
@@ -263,24 +264,27 @@ A Spark Structured Streaming job in the `spark-consumer` container, which joins 
 
 - **Stream archive:** every 5 minutes, new readings are deduplicated on `(station_id, parameter, event_time)` and appended to `/openaq/stream/readings/` as Parquet. The checkpoint at `/openaq/checkpoints/stream_readings` records how far the archive has read, so a restart continues without gaps or duplicates. Readings more than 25 hours older than the newest one seen, or stamped more than 1 hour in the future, are dropped. If the consumer is stopped for longer than Kafka's 7-day retention, the archive query fails on start instead of silently skipping the lost messages. The archive writes small files (at most one per date every 5 minutes); Silver rewrites them into one file per month.
 - **`latest_readings`:** every minute, the newest reading per station and parameter is upserted into MongoDB. A document is only replaced by a reading with a later `event_time`, so replays and late batches never overwrite newer data. Its checkpoint is `/openaq/checkpoints/latest_readings`.
-- **OpenAQ Silver:** sensor-level measurements cleaned with historical v1 rules,
-  plus all raw Kafka payloads, quarantine and per-batch reports at
-  `/openaq/silver/stream/v1/batches/`. Independent checkpoint:
-  `/openaq/checkpoints/silver_stream_v1`.
+- **OpenAQ Silver:** sensor-level measurements cleaned with v1.3 rules,
+  plus raw payloads, quarantine, conflicts, blocked keys and per-batch reports at
+  `/openaq/silver/stream/v1_3/batches/`. Independent checkpoint:
+  `/openaq/checkpoints/silver_stream_v1_3`.
 
 The three outputs run as separate queries. If one fails, it is restarted after a delay while the others keep running. A query with a new checkpoint starts reading Kafka from `STREAM_STARTING_OFFSETS` (`earliest` by default).
 
 Spark runs with 1 shuffle partition, which suits a few thousand readings an hour. The archive checkpoint fixes this number at the first run; changing it later means deleting `/openaq/checkpoints/stream_readings`.
 
-### Silver (`src/batch/build_silver.py`)
+### Silver (`src/silver/build_silver.py`)
 
-**Incremental OpenAQ Silver is now implemented separately in
-`src/streaming/silver_batch_writer.py`, started by the streaming consumer.** It uses the
-validated historical v1 rules and sensor-level keys, with separate raw,
-quarantine, checkpoint and per-batch reconciliation. It never rebuilds
-historical Silver.
-The batch merger described below is the earlier Near-Silver-based pipeline;
-adapting it to read both completed Silver datasets is a separate step.
+The historical job reads compacted Near-Silver and publishes one row per sensor and UTC timestamp in
+`silver/measurements`. The [v1.3 experiment](docs/transformation-audit.md) covers numeric checks,
+ranked deduplication, conflict evidence, temporal flags, source fallback and hourly and daily AQI.
+Use a separate lake for the pilot. The existing historical snapshot still uses v1.2.
+
+The consumer runs `src/streaming/silver_batch_writer.py` independently of the batch build.
+`src/gold/silver_union.py` can read a complete stream copy, including blocked keys, with
+historical precedence. The scheduled late-data rebuild uses `--stream none`.
+
+### Legacy batch merger (`src/batch/build_silver.py`)
 
 Combines Near-Silver and the stream archive into one cleaned table at `/openaq/silver/readings/year=YYYY/month=M/`, one Parquet file per month, sorted by station and time.
 

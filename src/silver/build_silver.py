@@ -1,11 +1,12 @@
 """Build Silver from near_silver_compact with src/silver/rules.py, one month per job.
 
-R01-R12, dedup R13, then silver/measurements/year=/month= and silver/quarantine/
+R01-R12 and numeric checks R15, dedup R13, then silver/measurements/year=/month= and silver/quarantine/
 (staging + move). R14 runs afterwards (flag_temporal_outliers.py).
 Reconciliation: rows_in = silver + quarantine + dedup_removed. --dry-run writes nothing.
 """
 
 import argparse
+import hashlib
 from datetime import datetime, timezone
 import json
 import math
@@ -20,7 +21,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.eda.common import read_compact
-from src.silver.rules import DEFAULT_RULES, apply_rules, dedup, finalize, load_rules
+from src.silver.rules import DEFAULT_RULES, apply_rules, conflict_evidence, dedup, finalize, load_rules
 from src.common.config import LAKE
 from src.common.failpoint import failpoint
 
@@ -52,10 +53,10 @@ def offset_minutes():
     return F.when(zulu, 0).when(m != "", sign * (hh * 60 + mm))
 
 
-def silver_frame(df, rules, dim, build_utc, run_id, parts, compute, sensor_units):
+def silver_frame(df, rules, dim, build_utc, run_id, parts, compute, sensor_units, *, evidence=False):
     measured, quarantine = apply_rules(df, rules, dim, build_utc, sensor_units)
-    measured = measured.repartition(compute, "sensors_id")
-    deduped, keep = dedup(measured)
+    measured = measured.repartition(compute, "_sensor_key" if "_sensor_key" in measured.columns else "sensors_id")
+    deduped, keep = dedup(measured, rules)
     out = finalize(deduped.filter(keep))
     if compute != parts:
         out = out.repartition(parts, "sensors_id")
@@ -72,6 +73,8 @@ def silver_frame(df, rules, dim, build_utc, run_id, parts, compute, sensor_units
         F.lit(rules["version"]).alias("rules_version"), F.lit(run_id).alias("build_run_id"),
         F.year("datetime_utc").alias("year"), F.month("datetime_utc").alias("month"),
     ).sortWithinPartitions("sensors_id", "datetime_utc")
+    if evidence:
+        return out, quarantine, conflict_evidence(deduped)
     return out, quarantine
 
 
@@ -85,7 +88,7 @@ def main():
     p.add_argument("--input", default=str(LAKE / "near_silver_compact"))
     p.add_argument("--output", default=str(LAKE / "silver"))
     p.add_argument("--rules", default=str(DEFAULT_RULES))
-    p.add_argument("--run-id", default="silver_v1_01")
+    p.add_argument("--run-id", default="silver_v1_3_01")
     p.add_argument("--months", nargs="*", help="YYYY-MM and/or null_ts (pilot)")
     p.add_argument("--sensor-units", default=str(LAKE / "silver" / "dim_sensor_unit"),
                    help="R06b per-sensor unit decisions (build_sensor_units.py); 'none' to skip")
@@ -100,8 +103,24 @@ def main():
     for d in [report, staging]:
         d.mkdir(parents=True, exist_ok=True)
     rules = load_rules(args.rules)
+    contract = {"version": rules["version"], "sha256": hashlib.sha256(Path(args.rules).read_bytes()).hexdigest()}
+    marker = out_root / "_rules.json"
+    if not args.dry_run:
+        if marker.exists():
+            if json.loads(marker.read_text()) != contract:
+                raise ValueError("Silver rules changed. Use a separate lake and run ID.")
+        elif measurements.exists() and rules["version"] != "v1.2":
+            raise ValueError("Cannot mix an existing Silver lake with new rules. Set LAKE_DIR to a new lake.")
+        else:
+            out_root.mkdir(parents=True, exist_ok=True)
+            marker.write_text(json.dumps(contract))
+    if (report / "run.json").exists():
+        old = json.loads((report / "run.json").read_text())
+        if (old.get("rules_sha256") != contract["sha256"] or old["output"] != str(out_root)
+                or old["input"] != str(source) or old["dry_run"] != args.dry_run):
+            raise ValueError("Run ID already belongs to a different build")
     build_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    meta = {"status": "running", "run_id": args.run_id, "rules_version": rules["version"],
+    meta = {"status": "running", "rules_sha256": contract["sha256"], "run_id": args.run_id, "rules_version": rules["version"],
             "dry_run": args.dry_run, "sensor_units": args.sensor_units, "build_utc": build_utc,
             "input": str(source), "output": str(out_root), "months": args.months}
     (report / "run.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
@@ -142,8 +161,8 @@ def main():
             parts = max(1, math.ceil(src_bytes * 1.3 / TARGET_FILE), math.ceil(rows_in / MAX_ROWS_OUTPUT_FILE))
             compute = max(parts, MIN_COMPUTE_PARTITIONS, math.ceil(rows_in / MAX_ROWS_COMPUTE_TASK))
             start = datetime.now(timezone.utc)
-            out, quarantine = silver_frame(part, rules, dim, build_utc, args.run_id, parts, compute,
-                                           sensor_units)
+            out, quarantine, conflicts = silver_frame(part, rules, dim, build_utc, args.run_id, parts, compute,
+                                           sensor_units, evidence=True)
             target = staging / key.replace("-", "_")
             if target.exists():
                 shutil.rmtree(target)
@@ -151,10 +170,13 @@ def main():
                 stats = out.groupBy("dq_status").count().collect()
                 silver_rows = sum(r["count"] for r in stats)
                 q_rows = quarantine.count()
+                evidence_rows = conflicts.count()
                 status = {r["dq_status"]: r["count"] for r in stats}
             else:
                 out.write.partitionBy("year", "month").parquet(uri(target / "m"))
                 quarantine.withColumn("job", F.lit(key)).write.parquet(uri(target / "q"))
+                conflicts.coalesce(1).write.parquet(uri(target / "conflicts"))
+                evidence_rows, _ = rows_in_files(target / "conflicts")
                 silver_rows, _ = rows_in_files(target / "m")
                 q_rows, _ = rows_in_files(target / "q")
                 status = None
@@ -182,6 +204,11 @@ def main():
                     shutil.rmtree(qdst)
                 qdst.parent.mkdir(parents=True, exist_ok=True)
                 (target / "q").rename(qdst)
+                cdst = out_root / "conflicts" / f"job={key}"
+                cdst.parent.mkdir(parents=True, exist_ok=True)
+                if cdst.exists():
+                    shutil.rmtree(cdst)
+                (target / "conflicts").rename(cdst)
                 shutil.rmtree(target)
             removed = rows_in - silver_rows - q_rows
             seconds = (datetime.now(timezone.utc) - start).total_seconds()
@@ -193,7 +220,7 @@ def main():
             failpoint("silver.before_done")
             done.parent.mkdir(parents=True, exist_ok=True)
             done.write_text(json.dumps({"rows_in": rows_in, "silver": silver_rows, "quarantine": q_rows,
-                                        "dedup_removed": removed, "status": status}), encoding="utf-8")
+                                        "dedup_removed": removed, "conflict_candidates": evidence_rows, "status": status}), encoding="utf-8")
         log.close()
         meta.update(status="complete")
     except Exception as exc:

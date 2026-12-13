@@ -17,7 +17,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.eda.common import save_csv
-from src.silver.rules import SOFT_FLAGS
+from src.silver.rules import HARD_FLAGS, INFO_FLAGS, SOFT_FLAGS
 from src.common.config import LAKE
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -54,11 +54,22 @@ def months_between(start, end):
 
 def use_reason(rules):
     """valid / suspect_allowed / suspect_excluded / invalid."""
-    excluded = [f for f in SOFT_FLAGS if f not in rules["usable"]["allowed_suspect_flags"]]
-    blocked = F.exists("dq_flags", lambda x: x.isin(*excluded))
+    allowed = rules["usable"]["allowed_suspect_flags"]
+    if not set(allowed).issubset(SOFT_FLAGS):
+        raise ValueError("Only Silver soft flags can be allowed for suspect readings")
+    flags = F.col("dq_flags")
+    # A stale or malformed status must not bypass the configured flag policy.
+    bad_flags = flags.isNull() | F.exists(flags, lambda x: x.isNull() | x.isin(*HARD_FLAGS))
+    clean = F.forall(flags, lambda x: x.isin(*INFO_FLAGS))
+    permitted = F.forall(flags, lambda x: x.isin(*(INFO_FLAGS + allowed)))
     status = F.col("dq_status")
-    return (F.when(status == "valid", "valid")
-             .when((status == "suspect") & ~blocked, "suspect_allowed")
+    # Defend against malformed historical rows even before a Silver migration.
+    value = F.col("value")
+    invalid = (value.isNull() | F.isnan(value) | (F.abs(value) == float("inf"))
+               | bad_flags)
+    return (F.when(invalid, "invalid")
+             .when((status == "valid") & clean, "valid")
+             .when((status == "suspect") & ~clean & permitted, "suspect_allowed")
              .when(status == "suspect", "suspect_excluded")
              .otherwise("invalid"))
 
@@ -85,6 +96,28 @@ def read_stream(spark, stream_root, start, end):
           .filter(F.col("source") == "openaq")
           .filter((F.col("datetime_utc") >= F.lit(start)) & (F.col("datetime_utc") < F.lit(end)))
           .select(*COLUMNS))
+    # Older committed batches are immutable. A later equal-priority conflict
+    # invalidates the original stream key at read time.
+    contract = stream_root / "_contract.json"
+    strict = contract.exists() and json.loads(contract.read_text()).get("pipeline") == "openaq-stream-v1.3"
+    conflicts = []
+    for path in paths:
+        batch = Path(path).parent
+        report = batch / "report.json"
+        if (batch / "blocked_keys").is_dir():
+            conflicts.append(batch / "blocked_keys")
+        elif strict or (report.exists() and "blocked_keys" in json.loads(report.read_text())):
+            raise ValueError(f"Missing blocked_keys in {batch}")
+    if conflicts:
+        keys = (spark.read.parquet(*[uri(p) for p in conflicts])
+                .filter((F.col("datetime_utc") >= F.lit(start)) & (F.col("datetime_utc") < F.lit(end)))
+                .select("sensors_id", "datetime_utc").distinct().withColumn("_blocked", F.lit(True)))
+        df = (df.join(keys, ["sensors_id", "datetime_utc"], "left")
+              .withColumn("value", F.when(F.col("_blocked").isNull(), F.col("value")))
+              .withColumn("dq_status", F.when(F.col("_blocked"), "invalid").otherwise(F.col("dq_status")))
+              .withColumn("dq_flags", F.when(F.col("_blocked"),
+                  F.array_union(F.array_remove("dq_flags", "dup_resolved"), F.array(F.lit("duplicate_conflict")))).otherwise(F.col("dq_flags")))
+              .drop("_blocked"))
     flags_dir = stream_root / "temporal_flags"
     if flags_dir.is_dir():
         flags = (spark.read.parquet(uri(flags_dir))

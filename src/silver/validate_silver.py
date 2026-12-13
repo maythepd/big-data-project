@@ -37,7 +37,7 @@ def file_keys(path):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--silver", default=str(LAKE / "silver"))
-    p.add_argument("--run-id", default="silver_v1_01")
+    p.add_argument("--run-id", default="silver_v1_3_01")
     p.add_argument("--compact", default=str(LAKE / "near_silver_compact"))
     p.add_argument("--workers", type=int, default=4)
     args = p.parse_args()
@@ -62,6 +62,16 @@ def main():
               and all(j["rows_in"] == j["silver"] + j["quarantine"] + j["dedup_removed"] for j in jobs),
     }
 
+    marker = silver / "_rules.json"
+    contract = json.loads(marker.read_text()) if marker.exists() else {"version": "v1.2"}
+    result["rules_version"] = contract["version"]
+    if contract["version"] == "v1.3":
+        candidates = sum(pq.ParquetFile(f).metadata.num_rows
+                         for f in (silver / "conflicts").rglob("*.parquet"))
+        expected = sum(j["conflict_candidates"] for j in jobs)
+        result["checks"]["conflicts"] = {"candidates": candidates, "expected": expected,
+                                         "ok": candidates == expected}
+
     # 2. Key uniqueness per file + nullts sensors disjoint from other files of the month.
     dups, by_month = 0, {}
     with ProcessPoolExecutor(args.workers) as pool:
@@ -80,14 +90,21 @@ def main():
     # 3-4. One Spark aggregate scan.
     from pyspark.sql import SparkSession, functions as F
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from src.silver.rules import load_rules
+    from src.silver.rules import NUMERIC_FLAGS, invalid_value, load_rules
     rules = load_rules()
     spark = (SparkSession.builder.appName("OpenAQ-Silver-Validate")
              .config("spark.sql.session.timeZone", "UTC").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     try:
         df = spark.read.parquet("file://" + str(silver / "measurements"))
+        quality_flags = ["duplicate_conflict", *NUMERIC_FLAGS]
         agg = df.groupBy("parameter", "unit", "dq_status").agg(
+            F.count(F.when(~F.col("rules_version").eqNullSafe(F.lit(contract["version"])), 1)).alias("wrong_version"),
+            F.sum(F.when(F.array_contains("dq_flags", "duplicate_conflict"),
+                         F.col("dup_count")).otherwise(0)).alias("conflict_candidates"),
+            *[F.count(F.when(F.array_contains("dq_flags", flag), 1)).alias(flag)
+              for flag in quality_flags],
+            F.count(F.when(invalid_value(), 1)).alias("bad_value"),
             F.count("*").alias("rows"), F.min("value").alias("min_value"),
             F.max("value").alias("max_value"),
             F.count(F.when(F.col("datetime_utc").isNull(), 1)).alias("null_time"),
@@ -97,7 +114,17 @@ def main():
         df.groupBy("year", "month", "dq_status").count().toPandas().sort_values(
             ["year", "month"]).to_csv(report / "status_by_month.csv", index=False)
         problems = []
+        if contract["version"] == "v1.3":
+            result["quality_counts"] = {flag: int(agg[flag].sum()) for flag in quality_flags}
+            if agg.loc[agg.dq_status != "invalid", quality_flags].to_numpy().sum():
+                problems.append("A conflict or numeric hard flag survived as usable")
+            if int(agg.conflict_candidates.sum()) != candidates:
+                problems.append("R13 conflict evidence does not reconcile to flagged Silver rows")
+            if agg.wrong_version.sum():
+                problems.append("Mixed Silver rules versions")
         for r in agg.itertuples():
+            if r.bad_value:
+                problems.append(f"{r.parameter}/{r.dq_status}: {r.bad_value} inconsistent or nonfinite values")
             if r.null_time:
                 problems.append(f"{r.parameter}/{r.unit}/{r.dq_status}: {r.null_time} rows without datetime_utc")
             if r.dq_status != "valid":

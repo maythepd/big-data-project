@@ -118,20 +118,20 @@ files, so the injection read with 2–4 tasks until it was repartitioned to 64; 
 expressions overflowed the 64 KB generated-code limit until the hashes were computed once; and
 the selected rows were recomputed three times until persisted.
 
-## Gaps and the rules that close them (Silver v1.3)
+## Historical gaps and current status
 
-| Gap | Proposed rule | How it decides |
+| Gap | Rule or proposal | How it decides |
 |---|---|---|
-| bad_number | R15 `unparseable_value` (hard) | raw value present but not a number; today the row stays `valid` with a null value (test `test_unparseable_value_is_flagged`) |
+| bad_number | R15 implemented in v1.3 | Missing, malformed and non-finite values become invalid. The former expected failure is now a required passing test. |
 | tz_shift | R16 `offset_mismatch` (soft) | the row's UTC offset differs from the location's usual offset that month (DST changes of 60 minutes allowed) |
 | coord_swap in mid-latitudes | R17 `coord_far` (info, coordinates replaced) | row coordinates more than 50 km from the location's reference in `dim_location`; R11 only catches impossible values |
-| dup_conflict | R18 `dup_conflict` (soft) | a dedup group whose values differ by more than 1% |
+| dup_conflict | R18 proposed for lower-priority differences (soft) | a dedup group whose values differ by more than 1% |
 | unit_div1000, unit_x1000 inside bounds | R19 `level_shift` (soft) | a sensor-day median 100x above or below the sensor's month median (the `unit_check.ratio_suspect` already in the config, run per day instead of once per sensor) |
 | calibration_bias | R20 `neighbour_disagree` (soft) | a sensor-hour far from the median of at least 3 sensors of the same parameter within 25 km; measured for precision first, since real local pollution also differs |
 
-Phase 2 adds these to `src/silver/rules.py` and `config/silver_rules_v1.yaml` as v1.3, reruns the
-same seed, and reports the before and after tables. A strict `xfail` test marks each gap and starts
-failing when its rule lands, so the test is then turned into a normal one.
+[Silver v1.3](transformation-audit.md) also excludes conflicting top-ranked observations under R13.
+The synthetic chaos duplicate uses a different source block. R13 still prefers the earlier block in
+that case. R16–R20 remain proposals. The original fault-injection counts above describe v1.2.
 
 ## Phases and tools
 
@@ -141,7 +141,7 @@ next to the lite stack, never all at once (Docker has about 16 GB here; the full
 | Phase | Work | Tool | Problem it answers |
 |---|---|---|---|
 | 1 (done) | batch faults, evaluation, tests | Spark, pytest | how much bad data reaches Silver today |
-| 2 | rules R15–R20, rerun the same seed | Spark | closing the measured gaps |
+| 2 | rules R16–R20, rerun the same seed | Spark | closing the measured gaps |
 | 3 | quality gate between layers | Great Expectations (Python library, no service) | stop a bad batch before Gold, as a second line after the rules (for example "no null value in a valid row" also catches R15's gap) |
 | 4 | Silver and Gold as Delta tables | Delta Lake (one jar) | roll back a bad batch with time travel (`RESTORE`), and `MERGE` archive rows over stream rows instead of rebuilding months |
 | 5 | stream faults: duplicates, reordering, late data past the 25-hour watermark, malformed and oversized messages, schema drift (v1 and v2 messages, renamed fields, values as text) | chaos producer replaying a month into a separate topic, dead-letter topic, Schema Registry with Avro | the consumer must not crash or silently drop; the truth stays in a side file keyed by message id, not in the message |

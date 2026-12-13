@@ -31,7 +31,7 @@ def render():
         st.warning("Chưa có collection tổng hợp: chạy `python3 src/serving/load_dashboard_summaries.py`.")
         return
     nums = {r["stage"]: r["numbers"] for _, r in runs.iterrows()}
-    silver = nums.get("Silver v1.2", {})
+    silver = next((v for name, v in nums.items() if name.startswith("Silver v")), {})
     # Gold has several runs (2020-11.. rebuilt with WAQI / OpenWeather): totals from the per-month table,
     # where each month already comes from its latest run
     gold = monthly[["station_hours", "station_hourly_aqi", "station_daily_aqi"]].fillna(0).sum()
@@ -46,6 +46,11 @@ def render():
     sizes = coll_sizes()
     k[4].metric("Document trong MongoDB", fmt(sizes["documents"].sum()) if len(sizes) else "—")
 
+    if "duplicate_conflict" in silver:
+        st.caption(f"R13 loại {fmt(silver['duplicate_conflict'])} khóa xung đột khỏi Gold. "
+                   f"R15 ghi nhận {fmt(silver.get('value_missing'))} giá trị thiếu, "
+                   f"{fmt(silver.get('value_not_numeric'))} giá trị sai định dạng và "
+                   f"{fmt(silver.get('value_nonfinite'))} giá trị không hữu hạn trên các dòng Silver.")
     st.subheader("Các bước đã chạy")
     tab = runs[["stage", "run_id", "ok", "finished_utc"]].copy()
     tab["ok"] = tab["ok"].map({True: "Đạt", False: "Không đạt", None: "—"})
@@ -146,6 +151,7 @@ def render():
 ARCHIVE_STATUS = {"late_new": ("File đến muộn (ngày đã có)", SERIES[3]), "changed": ("File bị ghi lại", SERIES[2]),
                   "new_day": ("Ngày mới", SERIES[0])}
 LAYER_VI = {"near_silver": "Near-Silver", "silver": "Silver", "silver_quarantine": "Silver quarantine",
+            "silver_conflicts": "Silver R13",
             "gold_hourly": "Gold giờ", "aqi_hourly": "AQI giờ", "daily": "Bảng ngày", "daily_aqi": "AQI ngày"}
 
 

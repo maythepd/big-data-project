@@ -3,7 +3,7 @@
 The replay manifest (src/chaos/replay.py) is the known input. Two outputs are checked:
   archive  hdfs:///replay/<run>/stream/readings, one row per (station_id, parameter, event_time);
            messages are matched by that key (it carries no Kafka offset)
-  silver   hdfs:///replay/<run>/silver/stream/v1/batches/*, matched exactly by Kafka partition
+  silver   hdfs:///replay/<run>/silver/stream/v1_3/batches/*, matched exactly by Kafka partition
            and offset: each message is in measurements, in quarantine (with a reason), or lost
   deadletter hdfs:///replay/<run>/stream/deadletter: records the archive rejected, with the reason
 Plus the consumer's progress log (rates, batch durations, lag, watermark drops).
@@ -111,7 +111,7 @@ def main():
             found = sent.withColumn("in_archive", F.lit(None).cast("boolean"))
 
         # silver: matched exactly by Kafka partition and offset
-        batches = f"{root}/silver/stream/v1/batches/batch=*"
+        batches = f"{root}/silver/stream/v1_3/batches/batch=*"
         if exists(spark, batches):
             meas = spark.read.parquet(f"{batches}/measurements")
             quar = spark.read.parquet(f"{batches}/quarantine")

@@ -13,7 +13,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from pyspark.sql import SparkSession, functions as F
-from src.silver.rules import HARD_FLAGS, SOFT_FLAGS, reduce_or
+from src.silver.rules import HARD_FLAGS, SOFT_FLAGS, invalid_value, reduce_or
 from src.streaming.silver_batch_writer import KEY, SilverStreamWriter
 
 
@@ -27,6 +27,9 @@ def validate(writer):
         disk = {"rows_in": writer.spark.read.parquet(batch + "/raw").count(),
                 "silver": writer.spark.read.parquet(batch + "/measurements").count(),
                 "quarantine": writer.spark.read.parquet(batch + "/quarantine").count()}
+        for folder, field in (("blocked_keys", "blocked_keys"), ("conflicts", "conflict_candidates")):
+            if writer.spark.read.parquet(f"{batch}/{folder}").count() != r[field]:
+                problems.append(f"{batch}: incorrect {field} count")
         if any(r[k] != n for k, n in disk.items()):
             problems.append(f"{batch}: disk counts differ from report")
         if r["rows_in"] != r["silver"] + r["quarantine"] + r["dedup_removed"] or r["dedup_removed"] < 0:
@@ -36,12 +39,10 @@ def validate(writer):
     df = writer.read_measurements()
     duplicate_keys = df.groupBy(*KEY).count().filter(F.col("count") > 1).count()
     hard = F.arrays_overlap("dq_flags", F.array(*[F.lit(x) for x in
-        HARD_FLAGS + ["value_missing", "value_not_numeric", "value_nonfinite"]]))
+        HARD_FLAGS]))
     soft = F.arrays_overlap("dq_flags", F.array(*[F.lit(x) for x in SOFT_FLAGS]))
     expected_status = F.when(hard, "invalid").when(soft, "suspect").otherwise("valid")
-    bad_value = (F.isnan("value") | (F.abs("value") == float("inf"))
-                 | ((F.col("dq_status") == "invalid") & F.col("value").isNotNull())
-                 | ((F.col("dq_status") != "invalid") & F.col("value").isNull()))
+    bad_value = invalid_value()
     bad_key = reduce_or([F.col(k).isNull() for k in KEY + ["location_id"]])
     bad_unit = F.lit(False)
     for parameter, unit in writer.rules["canonical_units"].items():
@@ -67,7 +68,7 @@ def validate(writer):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     hdfs = os.getenv("HDFS_URI", "hdfs://namenode:8020").rstrip("/")
-    parser.add_argument("--root", default=os.getenv("STREAM_SILVER_ROOT", f"{hdfs}/openaq/silver/stream/v1"))
+    parser.add_argument("--root", default=os.getenv("STREAM_SILVER_ROOT", f"{hdfs}/openaq/silver/stream/v1_3"))
     parser.add_argument("--output", default="data/reports/stream_silver_validation.json",
                         help="Local JSON path, or '-' for stdout (use host redirection in Docker)")
     args = parser.parse_args()

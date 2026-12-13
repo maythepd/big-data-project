@@ -296,6 +296,15 @@ def test_trial_rebuild_seeds_only_months_outside_the_plan(tmp_path, monkeypatch)
     monkeypatch.setattr(rlm.Rebuild, "call", fake_call)
     args = argparse.Namespace(run_id="late", archive_manifest="m.csv", replace_runs=[], only=["silver", "mongo"],
                               months=["2026-10"], with_null_ts=False)
+    with pytest.raises(ValueError, match="v1.3 baseline"):
+        rlm.Rebuild(args).go()
+    (tmp_path / "silver").mkdir()
+    (tmp_path / "silver" / "_rules.json").write_text(json.dumps({"version": "v1.3"}))
+    with pytest.raises(ValueError, match="v1.3 baseline"):
+        rlm.Rebuild(args).go()
+    import hashlib
+    (tmp_path / "silver" / "_rules.json").write_text(json.dumps(
+        {"version": "v1.3", "sha256": hashlib.sha256(rlm.DEFAULT_RULES.read_bytes()).hexdigest()}))
     rlm.Rebuild(args).go()
 
     seeded = sorted(f.name for f in (tmp_path / "reports" / "late_silver" / "done").iterdir())
@@ -372,7 +381,7 @@ def test_keep_built_months_skips_only_the_month_local_silver_step(tmp_path, monk
             f.unlink()
         pq.write_table(pa.table({"x": [x]}), d / f"part-{x}.parquet")
         return v.record(layer, "2026-10", run)
-    for layer in ("silver", "silver_quarantine"):
+    for layer in ("silver", "silver_quarantine", "silver_conflicts"):
         build(layer, 0, "baseline")
         build(layer, 1, "late_silver")
     build("silver", 2, "late_r14")                                   # the trial's R14 on top
