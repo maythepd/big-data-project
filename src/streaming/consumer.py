@@ -159,6 +159,7 @@ def checked(messages):
                .when(F.col("station_id").isNull(), "no_station_id")
                .when(F.col("parameter").isNull(), "no_parameter")
                .when(F.col("value").isNull(), "no_numeric_value")
+               .when(F.isnan("value") | (F.abs("value") == float("inf")), "value_nonfinite")
                .when(F.col("event_time").isNull(), "bad_datetime")
                # a future timestamp would push the watermark ahead
                .when(F.col("event_time") > F.current_timestamp() + F.expr("INTERVAL 1 HOUR"), "future_event_time"))

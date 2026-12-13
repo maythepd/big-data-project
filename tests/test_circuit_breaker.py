@@ -96,3 +96,23 @@ def test_a_cycle_against_a_dead_api_makes_only_threshold_calls():
     p.run_once()
     assert len(calls) == 5                             # not 62 timeouts
     assert p.breaker.stats["refused"] == 57
+
+
+def test_failed_request_does_not_log_credentials(monkeypatch, caplog):
+    class Demo(BaseProducer):
+        source = "demo"
+
+    producer = Demo(dry_run=True)
+    url = "https://example.invalid/data?appid=sentinel-key"
+
+    def fail(*args, **kwargs):
+        response = requests.Response()
+        response.status_code = 401
+        raise requests.HTTPError(f"401 for {url}", response=response)
+
+    monkeypatch.setattr(producer.api, "get", fail)
+    assert producer.safe_get(url) is None
+    monkeypatch.setattr(producer, "run_once", fail)
+    producer.run(once=True)
+    assert "sentinel-key" not in caplog.text
+    assert "HTTPError" in caplog.text and "401" in caplog.text

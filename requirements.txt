@@ -8,3 +8,4 @@ PyYAML
 pymongo==4.10.1
 streamlit==1.39.0
 plotly==5.24.1
+cryptography>=43  # TLS certificates and authenticated K7 backup drill

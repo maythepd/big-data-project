@@ -1,0 +1,906 @@
+{
+  "run": "k565773",
+  "before": {
+    "query": "2acf6b14-d81c-408e-82bd-32930c641512",
+    "batch": 2,
+    "offsets": {
+      "2": 0,
+      "1": 2,
+      "0": 0
+    },
+    "progress": [
+      {
+        "query": "latest",
+        "batch": 2,
+        "timestamp": "2026-12-12T20:19:23.739Z",
+        "rows": 1,
+        "input_rps": 0.0,
+        "processed_rps": 0.11584800741427248,
+        "duration_ms": {
+          "addBatch": 5126,
+          "commitOffsets": 105,
+          "getBatch": 24,
+          "latestOffset": 1362,
+          "queryPlanning": 1566,
+          "triggerExecution": 8631,
+          "walCommit": 231
+        },
+        "offsets_behind_max": 0.0,
+        "offsets_behind_avg": 0.0,
+        "watermark": null,
+        "state_rows": 0,
+        "state_memory_bytes": 0,
+        "dropped_by_watermark": 0
+      }
+    ]
+  },
+  "waves": [
+    {
+      "pod": "consumer-554d545cd6-tqm52",
+      "inputs": [
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-00",
+          "lat": 21.0,
+          "lon": 105.8,
+          "parameter": "pm25",
+          "value": 30.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:25:26Z",
+          "ingested_at": "2026-12-12T20:25:26Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-01",
+          "lat": 20.99,
+          "lon": 105.8,
+          "parameter": "pm25",
+          "value": 31.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:25:25Z",
+          "ingested_at": "2026-12-12T20:25:26Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-02",
+          "lat": 20.98,
+          "lon": 105.8,
+          "parameter": "pm25",
+          "value": 32.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:25:24Z",
+          "ingested_at": "2026-12-12T20:25:26Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-03",
+          "lat": 20.97,
+          "lon": 105.8,
+          "parameter": "pm25",
+          "value": 33.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:25:23Z",
+          "ingested_at": "2026-12-12T20:25:26Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-04",
+          "lat": 20.96,
+          "lon": 105.8,
+          "parameter": "pm25",
+          "value": 34.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:25:22Z",
+          "ingested_at": "2026-12-12T20:25:26Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-A",
+          "lat": 20.9,
+          "lon": 105.8,
+          "parameter": "pm25",
+          "value": 17.5,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:25:16Z",
+          "ingested_at": "2026-12-12T20:25:26Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-A",
+          "lat": 20.9,
+          "lon": 105.8,
+          "parameter": "pm25",
+          "value": 17.5,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:25:16Z",
+          "ingested_at": "2026-12-12T20:25:26Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-A",
+          "lat": -15.0,
+          "lon": 105.8,
+          "parameter": "pm25",
+          "value": 99.5,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T19:25:26Z",
+          "ingested_at": "2026-12-12T20:25:26Z"
+        }
+      ],
+      "checkpoint": {
+        "query": "2acf6b14-d81c-408e-82bd-32930c641512",
+        "batch": 3,
+        "offsets": {
+          "2": 8,
+          "1": 2,
+          "0": 0
+        },
+        "progress": [
+          {
+            "query": "latest",
+            "batch": 3,
+            "timestamp": "2026-12-12T20:26:00.001Z",
+            "rows": 8,
+            "input_rps": 0.13333333333333333,
+            "processed_rps": 3.1520882584712373,
+            "duration_ms": {
+              "addBatch": 2011,
+              "commitOffsets": 58,
+              "getBatch": 2,
+              "latestOffset": 17,
+              "queryPlanning": 256,
+              "triggerExecution": 2538,
+              "walCommit": 160
+            },
+            "offsets_behind_max": 0.0,
+            "offsets_behind_avg": 0.0,
+            "watermark": null,
+            "state_rows": 0,
+            "state_memory_bytes": 0,
+            "dropped_by_watermark": 0
+          }
+        ]
+      },
+      "keys": 6,
+      "anchor": {
+        "parameter": "pm25",
+        "station_id": "openaq-k565773-A",
+        "source": "openaq",
+        "lat": 20.9,
+        "lon": 105.8,
+        "value": 17.5,
+        "unit": "\u00b5g/m\u00b3",
+        "event_time": "2026-12-12 20:25:16+00:00",
+        "ingested_at": "2026-12-12 20:25:26+00:00",
+        "updated_at": "2026-12-12 20:26:02.464000+00:00"
+      }
+    },
+    {
+      "pod": "consumer-554d545cd6-tqm52",
+      "inputs": [
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-10",
+          "lat": 21.0,
+          "lon": 106.0,
+          "parameter": "pm25",
+          "value": 35.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:26:25Z",
+          "ingested_at": "2026-12-12T20:26:25Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-11",
+          "lat": 20.99,
+          "lon": 106.0,
+          "parameter": "pm25",
+          "value": 36.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:26:24Z",
+          "ingested_at": "2026-12-12T20:26:25Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-12",
+          "lat": 20.98,
+          "lon": 106.0,
+          "parameter": "pm25",
+          "value": 37.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:26:23Z",
+          "ingested_at": "2026-12-12T20:26:25Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-13",
+          "lat": 20.97,
+          "lon": 106.0,
+          "parameter": "pm25",
+          "value": 38.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:26:22Z",
+          "ingested_at": "2026-12-12T20:26:25Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-14",
+          "lat": 20.96,
+          "lon": 106.0,
+          "parameter": "pm25",
+          "value": 39.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:26:21Z",
+          "ingested_at": "2026-12-12T20:26:25Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-A",
+          "lat": 20.9,
+          "lon": 105.8,
+          "parameter": "pm25",
+          "value": 17.5,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:25:16Z",
+          "ingested_at": "2026-12-12T20:25:26Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-A",
+          "lat": -51.0,
+          "lon": 106.0,
+          "parameter": "pm25",
+          "value": 88.5,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T18:26:25Z",
+          "ingested_at": "2026-12-12T20:26:25Z"
+        }
+      ],
+      "checkpoint": {
+        "query": "2acf6b14-d81c-408e-82bd-32930c641512",
+        "batch": 4,
+        "offsets": {
+          "2": 8,
+          "1": 2,
+          "0": 7
+        },
+        "progress": [
+          {
+            "query": "latest",
+            "batch": 4,
+            "timestamp": "2026-12-12T20:27:00.000Z",
+            "rows": 7,
+            "input_rps": 0.11666861114351905,
+            "processed_rps": 5.439005439005439,
+            "duration_ms": {
+              "addBatch": 1075,
+              "commitOffsets": 51,
+              "getBatch": 1,
+              "latestOffset": 14,
+              "queryPlanning": 65,
+              "triggerExecution": 1287,
+              "walCommit": 61
+            },
+            "offsets_behind_max": 0.0,
+            "offsets_behind_avg": 0.0,
+            "watermark": null,
+            "state_rows": 0,
+            "state_memory_bytes": 0,
+            "dropped_by_watermark": 0
+          }
+        ]
+      },
+      "keys": 11,
+      "anchor": {
+        "parameter": "pm25",
+        "station_id": "openaq-k565773-A",
+        "source": "openaq",
+        "lat": 20.9,
+        "lon": 105.8,
+        "value": 17.5,
+        "unit": "\u00b5g/m\u00b3",
+        "event_time": "2026-12-12 20:25:16+00:00",
+        "ingested_at": "2026-12-12 20:25:26+00:00",
+        "updated_at": "2026-12-12 20:26:02.464000+00:00"
+      }
+    },
+    {
+      "pod": "consumer-54cc4c76d7-xl299",
+      "inputs": [
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-20",
+          "lat": 21.0,
+          "lon": 106.2,
+          "parameter": "pm25",
+          "value": 40.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:27:29Z",
+          "ingested_at": "2026-12-12T20:27:29Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-21",
+          "lat": 20.99,
+          "lon": 106.2,
+          "parameter": "pm25",
+          "value": 41.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:27:28Z",
+          "ingested_at": "2026-12-12T20:27:29Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-22",
+          "lat": 20.98,
+          "lon": 106.2,
+          "parameter": "pm25",
+          "value": 42.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:27:27Z",
+          "ingested_at": "2026-12-12T20:27:29Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-23",
+          "lat": 20.97,
+          "lon": 106.2,
+          "parameter": "pm25",
+          "value": 43.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:27:26Z",
+          "ingested_at": "2026-12-12T20:27:29Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-24",
+          "lat": 20.96,
+          "lon": 106.2,
+          "parameter": "pm25",
+          "value": 44.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:27:25Z",
+          "ingested_at": "2026-12-12T20:27:29Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-A",
+          "lat": -87.0,
+          "lon": 106.2,
+          "parameter": "pm25",
+          "value": 77.5,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T17:27:29Z",
+          "ingested_at": "2026-12-12T20:27:29Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-A",
+          "lat": 20.9,
+          "lon": 105.8,
+          "parameter": "pm25",
+          "value": 17.5,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:25:16Z",
+          "ingested_at": "2026-12-12T20:25:26Z"
+        }
+      ],
+      "checkpoint": {
+        "query": "2acf6b14-d81c-408e-82bd-32930c641512",
+        "batch": 5,
+        "offsets": {
+          "2": 8,
+          "1": 9,
+          "0": 7
+        },
+        "progress": [
+          {
+            "query": "latest",
+            "batch": 5,
+            "timestamp": "2026-12-12T20:27:37.231Z",
+            "rows": 7,
+            "input_rps": 0.0,
+            "processed_rps": 1.172529313232831,
+            "duration_ms": {
+              "addBatch": 4423,
+              "commitOffsets": 63,
+              "getBatch": 8,
+              "latestOffset": 592,
+              "queryPlanning": 715,
+              "triggerExecution": 5969,
+              "walCommit": 73
+            },
+            "offsets_behind_max": 0.0,
+            "offsets_behind_avg": 0.0,
+            "watermark": null,
+            "state_rows": 0,
+            "state_memory_bytes": 0,
+            "dropped_by_watermark": 0
+          }
+        ]
+      },
+      "keys": 16,
+      "anchor": {
+        "parameter": "pm25",
+        "station_id": "openaq-k565773-A",
+        "source": "openaq",
+        "lat": 20.9,
+        "lon": 105.8,
+        "value": 17.5,
+        "unit": "\u00b5g/m\u00b3",
+        "event_time": "2026-12-12 20:25:16+00:00",
+        "ingested_at": "2026-12-12 20:25:26+00:00",
+        "updated_at": "2026-12-12 20:26:02.464000+00:00"
+      }
+    },
+    {
+      "pod": "consumer-54cc4c76d7-xl299",
+      "inputs": [
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-30",
+          "lat": 21.0,
+          "lon": 106.39999999999999,
+          "parameter": "pm25",
+          "value": 45.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:28:25Z",
+          "ingested_at": "2026-12-12T20:28:25Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-31",
+          "lat": 20.99,
+          "lon": 106.39999999999999,
+          "parameter": "pm25",
+          "value": 46.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:28:24Z",
+          "ingested_at": "2026-12-12T20:28:25Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-32",
+          "lat": 20.98,
+          "lon": 106.39999999999999,
+          "parameter": "pm25",
+          "value": 47.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:28:23Z",
+          "ingested_at": "2026-12-12T20:28:25Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-33",
+          "lat": 20.97,
+          "lon": 106.39999999999999,
+          "parameter": "pm25",
+          "value": 48.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:28:22Z",
+          "ingested_at": "2026-12-12T20:28:25Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-34",
+          "lat": 20.96,
+          "lon": 106.39999999999999,
+          "parameter": "pm25",
+          "value": 49.1,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:28:21Z",
+          "ingested_at": "2026-12-12T20:28:25Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-A",
+          "lat": 20.9,
+          "lon": 106.39999999999999,
+          "parameter": "pm25",
+          "value": 27.5,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:28:15Z",
+          "ingested_at": "2026-12-12T20:28:25Z"
+        },
+        {
+          "source": "openaq",
+          "station_id": "openaq-k565773-A",
+          "lat": 20.9,
+          "lon": 105.8,
+          "parameter": "pm25",
+          "value": 17.5,
+          "unit": "\u00b5g/m\u00b3",
+          "datetime": "2026-12-12T20:25:16Z",
+          "ingested_at": "2026-12-12T20:25:26Z"
+        }
+      ],
+      "checkpoint": {
+        "query": "2acf6b14-d81c-408e-82bd-32930c641512",
+        "batch": 6,
+        "offsets": {
+          "2": 15,
+          "1": 9,
+          "0": 7
+        },
+        "progress": [
+          {
+            "query": "latest",
+            "batch": 6,
+            "timestamp": "2026-12-12T20:29:00.000Z",
+            "rows": 7,
+            "input_rps": 0.11666666666666667,
+            "processed_rps": 4.857737682165163,
+            "duration_ms": {
+              "addBatch": 1241,
+              "commitOffsets": 74,
+              "getBatch": 1,
+              "latestOffset": 13,
+              "queryPlanning": 59,
+              "triggerExecution": 1441,
+              "walCommit": 41
+            },
+            "offsets_behind_max": 0.0,
+            "offsets_behind_avg": 0.0,
+            "watermark": null,
+            "state_rows": 0,
+            "state_memory_bytes": 0,
+            "dropped_by_watermark": 0
+          }
+        ]
+      },
+      "keys": 21,
+      "anchor": {
+        "parameter": "pm25",
+        "station_id": "openaq-k565773-A",
+        "source": "openaq",
+        "lat": 20.9,
+        "lon": 106.39999999999999,
+        "value": 27.5,
+        "unit": "\u00b5g/m\u00b3",
+        "event_time": "2026-12-12 20:28:15+00:00",
+        "ingested_at": "2026-12-12 20:28:25+00:00",
+        "updated_at": "2026-12-12 20:29:01.364000+00:00"
+      }
+    }
+  ],
+  "samples": [
+    {
+      "wave": 0,
+      "station": "openaq-k565773-00",
+      "value": 30.1,
+      "event": "2026-12-12T20:25:26Z",
+      "ingested": "2026-12-12T20:25:26Z",
+      "mongo": "2026-12-12T20:26:02.464000+00:00",
+      "live": "2026-12-12T20:26:25.244000+00:00",
+      "source_s": 0.0,
+      "mongo_s": 36.464,
+      "live_s": 59.244,
+      "refresh_s": 22.78
+    },
+    {
+      "wave": 0,
+      "station": "openaq-k565773-01",
+      "value": 31.1,
+      "event": "2026-12-12T20:25:25Z",
+      "ingested": "2026-12-12T20:25:26Z",
+      "mongo": "2026-12-12T20:26:02.464000+00:00",
+      "live": "2026-12-12T20:26:25.244000+00:00",
+      "source_s": 1.0,
+      "mongo_s": 36.464,
+      "live_s": 59.244,
+      "refresh_s": 22.78
+    },
+    {
+      "wave": 0,
+      "station": "openaq-k565773-02",
+      "value": 32.1,
+      "event": "2026-12-12T20:25:24Z",
+      "ingested": "2026-12-12T20:25:26Z",
+      "mongo": "2026-12-12T20:26:02.464000+00:00",
+      "live": "2026-12-12T20:26:25.244000+00:00",
+      "source_s": 2.0,
+      "mongo_s": 36.464,
+      "live_s": 59.244,
+      "refresh_s": 22.78
+    },
+    {
+      "wave": 0,
+      "station": "openaq-k565773-03",
+      "value": 33.1,
+      "event": "2026-12-12T20:25:23Z",
+      "ingested": "2026-12-12T20:25:26Z",
+      "mongo": "2026-12-12T20:26:02.464000+00:00",
+      "live": "2026-12-12T20:26:25.244000+00:00",
+      "source_s": 3.0,
+      "mongo_s": 36.464,
+      "live_s": 59.244,
+      "refresh_s": 22.78
+    },
+    {
+      "wave": 0,
+      "station": "openaq-k565773-04",
+      "value": 34.1,
+      "event": "2026-12-12T20:25:22Z",
+      "ingested": "2026-12-12T20:25:26Z",
+      "mongo": "2026-12-12T20:26:02.464000+00:00",
+      "live": "2026-12-12T20:26:25.244000+00:00",
+      "source_s": 4.0,
+      "mongo_s": 36.464,
+      "live_s": 59.244,
+      "refresh_s": 22.78
+    },
+    {
+      "wave": 1,
+      "station": "openaq-k565773-10",
+      "value": 35.1,
+      "event": "2026-12-12T20:26:25Z",
+      "ingested": "2026-12-12T20:26:25Z",
+      "mongo": "2026-12-12T20:27:01.232000+00:00",
+      "live": "2026-12-12T20:27:25.156000+00:00",
+      "source_s": 0.0,
+      "mongo_s": 36.232,
+      "live_s": 60.156,
+      "refresh_s": 23.924
+    },
+    {
+      "wave": 1,
+      "station": "openaq-k565773-11",
+      "value": 36.1,
+      "event": "2026-12-12T20:26:24Z",
+      "ingested": "2026-12-12T20:26:25Z",
+      "mongo": "2026-12-12T20:27:01.232000+00:00",
+      "live": "2026-12-12T20:27:25.156000+00:00",
+      "source_s": 1.0,
+      "mongo_s": 36.232,
+      "live_s": 60.156,
+      "refresh_s": 23.924
+    },
+    {
+      "wave": 1,
+      "station": "openaq-k565773-12",
+      "value": 37.1,
+      "event": "2026-12-12T20:26:23Z",
+      "ingested": "2026-12-12T20:26:25Z",
+      "mongo": "2026-12-12T20:27:01.232000+00:00",
+      "live": "2026-12-12T20:27:25.157000+00:00",
+      "source_s": 2.0,
+      "mongo_s": 36.232,
+      "live_s": 60.157,
+      "refresh_s": 23.925
+    },
+    {
+      "wave": 1,
+      "station": "openaq-k565773-13",
+      "value": 38.1,
+      "event": "2026-12-12T20:26:22Z",
+      "ingested": "2026-12-12T20:26:25Z",
+      "mongo": "2026-12-12T20:27:01.232000+00:00",
+      "live": "2026-12-12T20:27:25.157000+00:00",
+      "source_s": 3.0,
+      "mongo_s": 36.232,
+      "live_s": 60.157,
+      "refresh_s": 23.925
+    },
+    {
+      "wave": 1,
+      "station": "openaq-k565773-14",
+      "value": 39.1,
+      "event": "2026-12-12T20:26:21Z",
+      "ingested": "2026-12-12T20:26:25Z",
+      "mongo": "2026-12-12T20:27:01.232000+00:00",
+      "live": "2026-12-12T20:27:25.157000+00:00",
+      "source_s": 4.0,
+      "mongo_s": 36.232,
+      "live_s": 60.157,
+      "refresh_s": 23.925
+    },
+    {
+      "wave": 2,
+      "station": "openaq-k565773-20",
+      "value": 40.1,
+      "event": "2026-12-12T20:27:29Z",
+      "ingested": "2026-12-12T20:27:29Z",
+      "mongo": "2026-12-12T20:27:43.124000+00:00",
+      "live": "2026-12-12T20:28:25.124000+00:00",
+      "source_s": 0.0,
+      "mongo_s": 14.124,
+      "live_s": 56.124,
+      "refresh_s": 42.0
+    },
+    {
+      "wave": 2,
+      "station": "openaq-k565773-21",
+      "value": 41.1,
+      "event": "2026-12-12T20:27:28Z",
+      "ingested": "2026-12-12T20:27:29Z",
+      "mongo": "2026-12-12T20:27:43.124000+00:00",
+      "live": "2026-12-12T20:28:25.124000+00:00",
+      "source_s": 1.0,
+      "mongo_s": 14.124,
+      "live_s": 56.124,
+      "refresh_s": 42.0
+    },
+    {
+      "wave": 2,
+      "station": "openaq-k565773-22",
+      "value": 42.1,
+      "event": "2026-12-12T20:27:27Z",
+      "ingested": "2026-12-12T20:27:29Z",
+      "mongo": "2026-12-12T20:27:43.124000+00:00",
+      "live": "2026-12-12T20:28:25.124000+00:00",
+      "source_s": 2.0,
+      "mongo_s": 14.124,
+      "live_s": 56.124,
+      "refresh_s": 42.0
+    },
+    {
+      "wave": 2,
+      "station": "openaq-k565773-23",
+      "value": 43.1,
+      "event": "2026-12-12T20:27:26Z",
+      "ingested": "2026-12-12T20:27:29Z",
+      "mongo": "2026-12-12T20:27:43.124000+00:00",
+      "live": "2026-12-12T20:28:25.125000+00:00",
+      "source_s": 3.0,
+      "mongo_s": 14.124,
+      "live_s": 56.125,
+      "refresh_s": 42.001
+    },
+    {
+      "wave": 2,
+      "station": "openaq-k565773-24",
+      "value": 44.1,
+      "event": "2026-12-12T20:27:25Z",
+      "ingested": "2026-12-12T20:27:29Z",
+      "mongo": "2026-12-12T20:27:43.124000+00:00",
+      "live": "2026-12-12T20:28:25.125000+00:00",
+      "source_s": 4.0,
+      "mongo_s": 14.124,
+      "live_s": 56.125,
+      "refresh_s": 42.001
+    },
+    {
+      "wave": 3,
+      "station": "openaq-k565773-30",
+      "value": 45.1,
+      "event": "2026-12-12T20:28:25Z",
+      "ingested": "2026-12-12T20:28:25Z",
+      "mongo": "2026-12-12T20:29:01.364000+00:00",
+      "live": "2026-12-12T20:29:25.108000+00:00",
+      "source_s": 0.0,
+      "mongo_s": 36.364,
+      "live_s": 60.108,
+      "refresh_s": 23.744
+    },
+    {
+      "wave": 3,
+      "station": "openaq-k565773-31",
+      "value": 46.1,
+      "event": "2026-12-12T20:28:24Z",
+      "ingested": "2026-12-12T20:28:25Z",
+      "mongo": "2026-12-12T20:29:01.364000+00:00",
+      "live": "2026-12-12T20:29:25.109000+00:00",
+      "source_s": 1.0,
+      "mongo_s": 36.364,
+      "live_s": 60.109,
+      "refresh_s": 23.745
+    },
+    {
+      "wave": 3,
+      "station": "openaq-k565773-32",
+      "value": 47.1,
+      "event": "2026-12-12T20:28:23Z",
+      "ingested": "2026-12-12T20:28:25Z",
+      "mongo": "2026-12-12T20:29:01.364000+00:00",
+      "live": "2026-12-12T20:29:25.109000+00:00",
+      "source_s": 2.0,
+      "mongo_s": 36.364,
+      "live_s": 60.109,
+      "refresh_s": 23.745
+    },
+    {
+      "wave": 3,
+      "station": "openaq-k565773-33",
+      "value": 48.1,
+      "event": "2026-12-12T20:28:22Z",
+      "ingested": "2026-12-12T20:28:25Z",
+      "mongo": "2026-12-12T20:29:01.364000+00:00",
+      "live": "2026-12-12T20:29:25.109000+00:00",
+      "source_s": 3.0,
+      "mongo_s": 36.364,
+      "live_s": 60.109,
+      "refresh_s": 23.745
+    },
+    {
+      "wave": 3,
+      "station": "openaq-k565773-34",
+      "value": 49.1,
+      "event": "2026-12-12T20:28:21Z",
+      "ingested": "2026-12-12T20:28:25Z",
+      "mongo": "2026-12-12T20:29:01.364000+00:00",
+      "live": "2026-12-12T20:29:25.109000+00:00",
+      "source_s": 4.0,
+      "mongo_s": 36.364,
+      "live_s": 60.109,
+      "refresh_s": 23.745
+    }
+  ],
+  "summary": {
+    "source_s": {
+      "p50": 2.0,
+      "p95": 4.0
+    },
+    "mongo_s": {
+      "p50": 36.232,
+      "p95": 36.464
+    },
+    "refresh_s": {
+      "p50": 23.745,
+      "p95": 42.001
+    },
+    "live_s": {
+      "p50": 59.244,
+      "p95": 60.157
+    }
+  },
+  "late_only": {
+    "input": {
+      "source": "openaq",
+      "station_id": "openaq-k565773-A",
+      "lat": 21.0,
+      "lon": 105.8,
+      "parameter": "pm25",
+      "value": 66.5,
+      "unit": "\u00b5g/m\u00b3",
+      "datetime": "2026-12-12T16:29:26Z",
+      "ingested_at": "2026-12-12T20:29:26Z"
+    },
+    "checkpoint": {
+      "query": "2acf6b14-d81c-408e-82bd-32930c641512",
+      "batch": 7,
+      "offsets": {
+        "2": 15,
+        "1": 9,
+        "0": 8
+      },
+      "progress": [
+        {
+          "query": "latest",
+          "batch": 7,
+          "timestamp": "2026-12-12T20:30:00.000Z",
+          "rows": 1,
+          "input_rps": 0.016666666666666666,
+          "processed_rps": 0.7293946024799417,
+          "duration_ms": {
+            "addBatch": 1185,
+            "commitOffsets": 91,
+            "getBatch": 1,
+            "latestOffset": 10,
+            "queryPlanning": 50,
+            "triggerExecution": 1371,
+            "walCommit": 29
+          },
+          "offsets_behind_max": 0.0,
+          "offsets_behind_avg": 0.0,
+          "watermark": null,
+          "state_rows": 0,
+          "state_memory_bytes": 0,
+          "dropped_by_watermark": 0
+        }
+      ]
+    },
+    "anchor": {
+      "parameter": "pm25",
+      "station_id": "openaq-k565773-A",
+      "source": "openaq",
+      "lat": 20.9,
+      "lon": 106.39999999999999,
+      "value": 27.5,
+      "unit": "\u00b5g/m\u00b3",
+      "event_time": "2026-12-12 20:28:15+00:00",
+      "ingested_at": "2026-12-12 20:28:25+00:00",
+      "updated_at": "2026-12-12 20:29:01.364000+00:00"
+    },
+    "keys": 21
+  }
+}

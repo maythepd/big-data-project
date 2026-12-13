@@ -1,0 +1,28 @@
+Rehearsal openaq-check-2c9ad734 at 2026-12-13T03:38:47+07:00
+1a5ec4e3ba62dab32d9cf7c1440ef8b9fd0e1ee5
+5791e6b628b8c342fac8b69689cac83ea85d0307019aa5538eeb7e05bc8fd73b  -
+Already imported mongo:8.0.4
+Already imported apache/kafka:3.9.0
+Already imported openaq-latest:3.5.9
+Verified stream-writer readWrite
+Verified live-reader read
+pod/consumer-779ff44b54-drrvn   1/1     Running   0          20s
+pod/kafka-86bd87d79-z55q2       1/1     Running   0          44s
+pod/mongo-84fbd8d7c4-hr55r      1/1     Running   0          44s
+persistentvolumeclaim/kafka-data     Bound    pvc-957e7b19-ff95-4e72-86d4-3bd4b5c7d6f0   1Gi        RWO            local-path     <unset>                 44s
+persistentvolumeclaim/mongo-data     Bound    pvc-7e2d5d7a-df94-42b5-8210-60a2eaa91015   1Gi        RWO            local-path     <unset>                 44s
+persistentvolumeclaim/stream-state   Bound    pvc-35a5f08d-15db-483f-ac6f-91604e57cd72   1Gi        RWO            local-path     <unset>                 20s
+Kafka input {"source": "openaq", "station_id": "openaq-demo-37e29946", "lat": 21.0, "lon": 105.8, "parameter": "pm25", "value": 23.4, "unit": "µg/m³", "datetime": "2026-12-12T20:39:40Z", "ingested_at": "2026-12-12T20:39:40Z"}
+Mongo {'station_id': 'openaq-demo-37e29946', 'parameter': 'pm25'} 2026-12-12 20:39:40+00:00 23.4
+Live AppTest
+openaq openaq-demo-37e29946      pm25   23.4 µg/m³ 2026-12-13 03:39:40+07:00          0.0
+{"utc": "2026-12-12T20:40:10.737184+00:00", "identity": {"authenticatedUsers": [{"user": "live-reader", "db": "airquality"}], "authenticatedUserRoles": [{"role": "read", "db": "airquality"}]}, "collection": "airquality.latest_readings", "read": {"station_id": "openaq-demo-37e29946"}, "update_denied": 13}
+Before: 57b01e1c-9f0f-4ef3-a1a0-e8a32c54f953 1 1 {'air-quality-demo': {'2': 0, '1': 0, '0': 1}}
+Kafka input {"source": "openaq", "station_id": "openaq-demo-27a44cc4", "lat": 21.0, "lon": 105.8, "parameter": "pm25", "value": 23.4, "unit": "µg/m³", "datetime": "2026-12-12T20:40:17Z", "ingested_at": "2026-12-12T20:40:17Z"}
+Mongo {'station_id': 'openaq-demo-27a44cc4', 'parameter': 'pm25'} 2026-12-12 20:40:17+00:00 23.4
+Live AppTest
+openaq openaq-demo-27a44cc4      pm25   23.4 µg/m³ 2026-12-13 03:40:17+07:00          0.0
+After: 57b01e1c-9f0f-4ef3-a1a0-e8a32c54f953 2 2 {'air-quality-demo': {'2': 0, '1': 1, '0': 1}}
+{"collection": "restore_6e73465f66", "documents": 2, "indexes": ["_id_", "station_id_1_parameter_1"], "bytes": 331, "data_sha256": "ddb162fb282d358c82fb4d212a9ff501b675803cb6b90df6d1f1f8b320102bef", "restore_and_verify_s": 0.1123}
+Verified openaq-check-2c9ad734 at 2026-12-13T03:40:48+07:00
+namespace "openaq-check-2c9ad734" deleted

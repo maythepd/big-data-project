@@ -1,0 +1,40 @@
+Kafka input {"source": "openaq", "station_id": "openaq-demo-33370aad", "lat": 21.0, "lon": 105.8, "parameter": "pm25", "value": 23.4, "unit": "µg/m³", "datetime": "2026-12-12T20:18:52Z", "ingested_at": "2026-12-12T20:18:52Z"}
+Mongo {'station_id': 'openaq-demo-33370aad', 'parameter': 'pm25'} 2026-12-12 20:18:52+00:00 23.4
+Live AppTest
+source           station_id parameter  value  unit                event_time  tuổi (phút)
+openaq openaq-demo-33370aad      pm25   23.4 µg/m³ 2026-12-13 03:18:52+07:00          0.0
+Before: 2acf6b14-d81c-408e-82bd-32930c641512 1 1 {'air-quality-demo': {'2': 0, '1': 1, '0': 0}}
+deployment.apps/consumer restarted
+deployment "consumer" successfully rolled out
+Kafka input {"source": "openaq", "station_id": "openaq-demo-e805896d", "lat": 21.0, "lon": 105.8, "parameter": "pm25", "value": 23.4, "unit": "µg/m³", "datetime": "2026-12-12T20:19:16Z", "ingested_at": "2026-12-12T20:19:16Z"}
+Mongo {'station_id': 'openaq-demo-e805896d', 'parameter': 'pm25'} 2026-12-12 20:19:16+00:00 23.4
+Live AppTest
+source           station_id parameter  value  unit                event_time  tuổi (phút)
+openaq openaq-demo-e805896d      pm25   23.4 µg/m³ 2026-12-13 03:19:16+07:00          0.0
+After: 2acf6b14-d81c-408e-82bd-32930c641512 2 2 {'air-quality-demo': {'2': 0, '1': 2, '0': 0}}
+2026-12-13T03:20:17+07:00
+NAME                  STATUS   ROLES           AGE     VERSION
+k3d-openaq-server-0   Ready    control-plane   5m58s   v1.34.5+k3s1
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/consumer-554d545cd6-tqm52   1/1     Running   0          62s
+pod/kafka-86bd87d79-hb45t       1/1     Running   0          2m18s
+pod/mongo-84fbd8d7c4-mqf9t      1/1     Running   0          2m18s
+
+NAME            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)     AGE
+service/kafka   ClusterIP   10.43.99.46     <none>        9092/TCP    2m19s
+service/mongo   ClusterIP   10.43.218.162   <none>        27017/TCP   2m19s
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/kafka-data     Bound    pvc-db314c20-03e0-412d-98a8-0761a5b6e596   1Gi        RWO            local-path     <unset>                 2m18s
+persistentvolumeclaim/mongo-data     Bound    pvc-97fc0e07-22e5-4640-803d-390b060c40f6   1Gi        RWO            local-path     <unset>                 2m18s
+persistentvolumeclaim/stream-state   Bound    pvc-ce5d07b6-fb8f-4dc1-8fc3-8dd82f926ab2   1Gi        RWO            local-path     <unset>                 104s
+2026-12-12T20:19:21Z [consumer] topic air-quality-demo, root file:///state/openaq, queries ['latest'], maxOffsetsPerTrigger None, shuffle partitions 1
+2026-12-12T20:19:23Z [consumer] latest: started (Kafka start if the checkpoint is new: earliest)
+latest_readings: batch 2 sent 1 station/parameter rows
+{"query": "latest", "batch": 1, "timestamp": "2026-12-12T20:19:00.000Z", "rows": 1, "input_rps": 0.08744316194473592, "processed_rps": 0.37921880925293894, "duration_ms": {"addBatch": 2401, "commitOffsets": 41, "getBatch": 2, "latestOffset": 25, "queryPlanning": 101, "triggerExecution": 2637, "walCommit": 56}, "offsets_behind_max": 0.0, "offsets_behind_avg": 0.0, "watermark": null, "state_rows": 0, "state_memory_bytes": 0, "dropped_by_watermark": 0}
+{"query": "latest", "batch": 2, "timestamp": "2026-12-12T20:19:23.739Z", "rows": 1, "input_rps": 0.0, "processed_rps": 0.11584800741427248, "duration_ms": {"addBatch": 5126, "commitOffsets": 105, "getBatch": 24, "latestOffset": 1362, "queryPlanning": 1566, "triggerExecution": 8631, "walCommit": 231}, "offsets_behind_max": 0.0, "offsets_behind_avg": 0.0, "watermark": null, "state_rows": 0, "state_memory_bytes": 0, "dropped_by_watermark": 0}
+{"query": "latest", "batch": null, "timestamp": "2026-12-12T20:20:00.000Z", "rows": 0, "offsets_behind_max": 0, "idle": true}
+k3d-openaq-server-0 1.984GiB / 7.505GiB 11.35%
+               total        used        free      shared  buff/cache   available
+Mem:           7.5Gi       3.1Gi       549Mi        16Mi       4.1Gi       4.4Gi
+Swap:          2.0Gi       4.5Mi       2.0Gi

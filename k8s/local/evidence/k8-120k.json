@@ -1,0 +1,1925 @@
+{
+  "run": "k8-87c7ea8e",
+  "utc": "2026-12-12T20:37:20.146365+00:00",
+  "trials": [
+    {
+      "assignment": {
+        "/10.42.0.19": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "sha256": "922b039beb22e96ece1fa81e69f56d52968ab6d814cbae02b8b2cd3f3ae85567",
+      "n": 120000,
+      "samples": [
+        {
+          "s": 0.581,
+          "produced": 4757,
+          "committed": 810,
+          "lag": 3947,
+          "rate_in": 8191.6,
+          "lag_only": 1,
+          "lag_rate": 2
+        },
+        {
+          "s": 1.197,
+          "produced": 8962,
+          "committed": 2231,
+          "lag": 6731,
+          "rate_in": 6824.2,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 1.76,
+          "produced": 15546,
+          "committed": 4231,
+          "lag": 11315,
+          "rate_in": 11694.7,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 2.294,
+          "produced": 21517,
+          "committed": 6231,
+          "lag": 15286,
+          "rate_in": 11170.5,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 2.883,
+          "produced": 28345,
+          "committed": 8731,
+          "lag": 19614,
+          "rate_in": 11603.7,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 3.399,
+          "produced": 34643,
+          "committed": 10231,
+          "lag": 24412,
+          "rate_in": 12198.2,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 3.924,
+          "produced": 40123,
+          "committed": 11731,
+          "lag": 28392,
+          "rate_in": 10450.3,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 4.452,
+          "produced": 45323,
+          "committed": 13731,
+          "lag": 31592,
+          "rate_in": 9832.8,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 4.971,
+          "produced": 51427,
+          "committed": 15231,
+          "lag": 36196,
+          "rate_in": 11769.1,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 5.52,
+          "produced": 57748,
+          "committed": 17231,
+          "lag": 40517,
+          "rate_in": 11517.8,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 6.08,
+          "produced": 61476,
+          "committed": 18731,
+          "lag": 42745,
+          "rate_in": 6651.1,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 6.603,
+          "produced": 68300,
+          "committed": 20731,
+          "lag": 47569,
+          "rate_in": 13044.4,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 7.18,
+          "produced": 74118,
+          "committed": 22731,
+          "lag": 51387,
+          "rate_in": 10093.3,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 7.731,
+          "produced": 80604,
+          "committed": 24231,
+          "lag": 56373,
+          "rate_in": 11763.9,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 8.35,
+          "produced": 87624,
+          "committed": 26731,
+          "lag": 60893,
+          "rate_in": 11336.7,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 8.914,
+          "produced": 92447,
+          "committed": 28231,
+          "lag": 64216,
+          "rate_in": 8562.5,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 9.453,
+          "produced": 98982,
+          "committed": 29731,
+          "lag": 69251,
+          "rate_in": 12119.6,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 10.0,
+          "produced": 103336,
+          "committed": 31231,
+          "lag": 72105,
+          "rate_in": 7962.4,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 10.569,
+          "produced": 107887,
+          "committed": 32731,
+          "lag": 75156,
+          "rate_in": 7990.6,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 11.093,
+          "produced": 113940,
+          "committed": 34731,
+          "lag": 79209,
+          "rate_in": 11564.8,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 11.6,
+          "produced": 120000,
+          "committed": 36731,
+          "lag": 83269,
+          "rate_in": 11942.5,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 11.857,
+          "produced": 120000,
+          "committed": 37731,
+          "lag": 82269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 12.112,
+          "produced": 120000,
+          "committed": 38731,
+          "lag": 81269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 12.367,
+          "produced": 120000,
+          "committed": 39231,
+          "lag": 80769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 12.624,
+          "produced": 120000,
+          "committed": 40231,
+          "lag": 79769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 12.878,
+          "produced": 120000,
+          "committed": 41231,
+          "lag": 78769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 13.132,
+          "produced": 120000,
+          "committed": 42231,
+          "lag": 77769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 13.387,
+          "produced": 120000,
+          "committed": 43731,
+          "lag": 76269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 13.643,
+          "produced": 120000,
+          "committed": 44231,
+          "lag": 75769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 13.898,
+          "produced": 120000,
+          "committed": 45231,
+          "lag": 74769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 14.155,
+          "produced": 120000,
+          "committed": 46231,
+          "lag": 73769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 14.41,
+          "produced": 120000,
+          "committed": 47231,
+          "lag": 72769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 14.664,
+          "produced": 120000,
+          "committed": 48731,
+          "lag": 71269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 14.919,
+          "produced": 120000,
+          "committed": 49731,
+          "lag": 70269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 15.173,
+          "produced": 120000,
+          "committed": 50731,
+          "lag": 69269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 15.429,
+          "produced": 120000,
+          "committed": 52231,
+          "lag": 67769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 15.683,
+          "produced": 120000,
+          "committed": 53231,
+          "lag": 66769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 15.937,
+          "produced": 120000,
+          "committed": 54731,
+          "lag": 65269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 16.195,
+          "produced": 120000,
+          "committed": 55731,
+          "lag": 64269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 16.45,
+          "produced": 120000,
+          "committed": 56731,
+          "lag": 63269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 16.708,
+          "produced": 120000,
+          "committed": 57231,
+          "lag": 62769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 16.963,
+          "produced": 120000,
+          "committed": 58231,
+          "lag": 61769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 17.218,
+          "produced": 120000,
+          "committed": 59231,
+          "lag": 60769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 17.473,
+          "produced": 120000,
+          "committed": 60231,
+          "lag": 59769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 17.727,
+          "produced": 120000,
+          "committed": 61231,
+          "lag": 58769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 17.982,
+          "produced": 120000,
+          "committed": 62231,
+          "lag": 57769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 18.245,
+          "produced": 120000,
+          "committed": 63231,
+          "lag": 56769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 18.499,
+          "produced": 120000,
+          "committed": 64231,
+          "lag": 55769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 18.754,
+          "produced": 120000,
+          "committed": 65731,
+          "lag": 54269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 19.008,
+          "produced": 120000,
+          "committed": 66731,
+          "lag": 53269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 19.263,
+          "produced": 120000,
+          "committed": 67731,
+          "lag": 52269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 19.518,
+          "produced": 120000,
+          "committed": 68231,
+          "lag": 51769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 19.773,
+          "produced": 120000,
+          "committed": 69231,
+          "lag": 50769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 20.03,
+          "produced": 120000,
+          "committed": 70231,
+          "lag": 49769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 20.287,
+          "produced": 120000,
+          "committed": 71231,
+          "lag": 48769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 20.544,
+          "produced": 120000,
+          "committed": 72231,
+          "lag": 47769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 20.81,
+          "produced": 120000,
+          "committed": 73231,
+          "lag": 46769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 21.065,
+          "produced": 120000,
+          "committed": 74231,
+          "lag": 45769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 21.32,
+          "produced": 120000,
+          "committed": 75231,
+          "lag": 44769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 21.575,
+          "produced": 120000,
+          "committed": 76231,
+          "lag": 43769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 21.83,
+          "produced": 120000,
+          "committed": 76731,
+          "lag": 43269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 22.085,
+          "produced": 120000,
+          "committed": 77731,
+          "lag": 42269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 22.34,
+          "produced": 120000,
+          "committed": 78731,
+          "lag": 41269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 22.595,
+          "produced": 120000,
+          "committed": 79731,
+          "lag": 40269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 22.851,
+          "produced": 120000,
+          "committed": 80731,
+          "lag": 39269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 23.106,
+          "produced": 120000,
+          "committed": 81731,
+          "lag": 38269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 23.362,
+          "produced": 120000,
+          "committed": 82731,
+          "lag": 37269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 23.62,
+          "produced": 120000,
+          "committed": 83231,
+          "lag": 36769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 23.875,
+          "produced": 120000,
+          "committed": 84231,
+          "lag": 35769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 24.129,
+          "produced": 120000,
+          "committed": 85731,
+          "lag": 34269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 24.383,
+          "produced": 120000,
+          "committed": 86231,
+          "lag": 33769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 24.638,
+          "produced": 120000,
+          "committed": 87731,
+          "lag": 32269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 24.893,
+          "produced": 120000,
+          "committed": 88731,
+          "lag": 31269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 25.147,
+          "produced": 120000,
+          "committed": 89731,
+          "lag": 30269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 25.401,
+          "produced": 120000,
+          "committed": 90731,
+          "lag": 29269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 25.656,
+          "produced": 120000,
+          "committed": 91731,
+          "lag": 28269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 25.912,
+          "produced": 120000,
+          "committed": 92731,
+          "lag": 27269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 26.166,
+          "produced": 120000,
+          "committed": 93731,
+          "lag": 26269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 26.422,
+          "produced": 120000,
+          "committed": 94231,
+          "lag": 25769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 26.677,
+          "produced": 120000,
+          "committed": 95731,
+          "lag": 24269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 26.931,
+          "produced": 120000,
+          "committed": 96731,
+          "lag": 23269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 27.185,
+          "produced": 120000,
+          "committed": 97731,
+          "lag": 22269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 27.443,
+          "produced": 120000,
+          "committed": 98731,
+          "lag": 21269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 27.697,
+          "produced": 120000,
+          "committed": 99731,
+          "lag": 20269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 27.953,
+          "produced": 120000,
+          "committed": 101231,
+          "lag": 18769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 28.218,
+          "produced": 120000,
+          "committed": 102231,
+          "lag": 17769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 28.474,
+          "produced": 120000,
+          "committed": 103231,
+          "lag": 16769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 28.729,
+          "produced": 120000,
+          "committed": 104731,
+          "lag": 15269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 28.986,
+          "produced": 120000,
+          "committed": 105231,
+          "lag": 14769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 29.243,
+          "produced": 120000,
+          "committed": 106731,
+          "lag": 13269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 29.499,
+          "produced": 120000,
+          "committed": 107731,
+          "lag": 12269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 29.756,
+          "produced": 120000,
+          "committed": 109231,
+          "lag": 10769,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 30.014,
+          "produced": 120000,
+          "committed": 109731,
+          "lag": 10269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 30.27,
+          "produced": 120000,
+          "committed": 110731,
+          "lag": 9269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 30.525,
+          "produced": 120000,
+          "committed": 111731,
+          "lag": 8269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 30.78,
+          "produced": 120000,
+          "committed": 112731,
+          "lag": 7269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 31.037,
+          "produced": 120000,
+          "committed": 113731,
+          "lag": 6269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 31.3,
+          "produced": 120000,
+          "committed": 114731,
+          "lag": 5269,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 31.554,
+          "produced": 120000,
+          "committed": 115731,
+          "lag": 4269,
+          "rate_in": 0.0,
+          "lag_only": 1,
+          "lag_rate": 1
+        },
+        {
+          "s": 31.812,
+          "produced": 120000,
+          "committed": 116231,
+          "lag": 3769,
+          "rate_in": 0.0,
+          "lag_only": 1,
+          "lag_rate": 1
+        },
+        {
+          "s": 32.07,
+          "produced": 120000,
+          "committed": 117231,
+          "lag": 2769,
+          "rate_in": 0.0,
+          "lag_only": 1,
+          "lag_rate": 1
+        },
+        {
+          "s": 32.325,
+          "produced": 120000,
+          "committed": 117731,
+          "lag": 2269,
+          "rate_in": 0.0,
+          "lag_only": 1,
+          "lag_rate": 1
+        },
+        {
+          "s": 32.584,
+          "produced": 120000,
+          "committed": 118731,
+          "lag": 1269,
+          "rate_in": 0.0,
+          "lag_only": 1,
+          "lag_rate": 1
+        },
+        {
+          "s": 32.844,
+          "produced": 120000,
+          "committed": 119231,
+          "lag": 769,
+          "rate_in": 0.0,
+          "lag_only": 1,
+          "lag_rate": 1
+        },
+        {
+          "s": 33.102,
+          "produced": 120000,
+          "committed": 120000,
+          "lag": 0,
+          "rate_in": 0.0,
+          "lag_only": 1,
+          "lag_rate": 1
+        }
+      ],
+      "send_s": 11.594,
+      "elapsed_s": 33.102,
+      "msg_s": 3625.2,
+      "max_lag": 83269,
+      "replicas": 1,
+      "resources": [
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:37:22Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 12148479000,
+            "bytes": 63221760,
+            "timestamp": "2026-12-12T20:37:38Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-1-7cd4c68bbc-qnhmd": {
+            "cpu_ns": 31525617000,
+            "bytes": 46088192,
+            "timestamp": "2026-12-12T20:37:58Z"
+          }
+        }
+      ],
+      "outputs": {
+        "valid": {
+          "count": 114000,
+          "unique": 114000,
+          "duplicates": 0
+        },
+        "dlq": {
+          "count": 6000,
+          "unique": 6000,
+          "duplicates": 0
+        }
+      }
+    },
+    {
+      "assignment": {
+        "/10.42.0.21": [
+          0,
+          1,
+          2
+        ],
+        "/10.42.0.20": [
+          3,
+          4,
+          5
+        ]
+      },
+      "sha256": "922b039beb22e96ece1fa81e69f56d52968ab6d814cbae02b8b2cd3f3ae85567",
+      "n": 120000,
+      "samples": [
+        {
+          "s": 0.556,
+          "produced": 5875,
+          "committed": 1727,
+          "lag": 4148,
+          "rate_in": 10575.7,
+          "lag_only": 1,
+          "lag_rate": 2
+        },
+        {
+          "s": 1.078,
+          "produced": 11401,
+          "committed": 4593,
+          "lag": 6808,
+          "rate_in": 10571.3,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 1.615,
+          "produced": 15979,
+          "committed": 7593,
+          "lag": 8386,
+          "rate_in": 8527.8,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 2.199,
+          "produced": 19884,
+          "committed": 9593,
+          "lag": 10291,
+          "rate_in": 6693.3,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 2.728,
+          "produced": 25601,
+          "committed": 13093,
+          "lag": 12508,
+          "rate_in": 10799.9,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 3.257,
+          "produced": 31405,
+          "committed": 17093,
+          "lag": 14312,
+          "rate_in": 10965.8,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 3.783,
+          "produced": 35305,
+          "committed": 20093,
+          "lag": 15212,
+          "rate_in": 7412.1,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 4.317,
+          "produced": 42339,
+          "committed": 23593,
+          "lag": 18746,
+          "rate_in": 13192.1,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 4.841,
+          "produced": 47927,
+          "committed": 27593,
+          "lag": 20334,
+          "rate_in": 10658.1,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 5.372,
+          "produced": 54202,
+          "committed": 31593,
+          "lag": 22609,
+          "rate_in": 11806.3,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 5.919,
+          "produced": 61001,
+          "committed": 35593,
+          "lag": 25408,
+          "rate_in": 12435.8,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 6.455,
+          "produced": 66699,
+          "committed": 39593,
+          "lag": 27106,
+          "rate_in": 10638.9,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 6.999,
+          "produced": 72349,
+          "committed": 43093,
+          "lag": 29256,
+          "rate_in": 10378.2,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 7.571,
+          "produced": 77908,
+          "committed": 46593,
+          "lag": 31315,
+          "rate_in": 9721.7,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 8.127,
+          "produced": 84679,
+          "committed": 50593,
+          "lag": 34086,
+          "rate_in": 12175.6,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 8.653,
+          "produced": 88807,
+          "committed": 53093,
+          "lag": 35714,
+          "rate_in": 7839.9,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 9.203,
+          "produced": 93510,
+          "committed": 56093,
+          "lag": 37417,
+          "rate_in": 8565.1,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 9.759,
+          "produced": 98031,
+          "committed": 59093,
+          "lag": 38938,
+          "rate_in": 8128.1,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 10.306,
+          "produced": 103435,
+          "committed": 62593,
+          "lag": 40842,
+          "rate_in": 9873.3,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 10.825,
+          "produced": 108403,
+          "committed": 66593,
+          "lag": 41810,
+          "rate_in": 9573.4,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 11.399,
+          "produced": 114186,
+          "committed": 70093,
+          "lag": 44093,
+          "rate_in": 10078.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 11.963,
+          "produced": 120000,
+          "committed": 73093,
+          "lag": 46907,
+          "rate_in": 10311.4,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 12.218,
+          "produced": 120000,
+          "committed": 75093,
+          "lag": 44907,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 12.475,
+          "produced": 120000,
+          "committed": 76593,
+          "lag": 43407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 12.73,
+          "produced": 120000,
+          "committed": 78593,
+          "lag": 41407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 12.984,
+          "produced": 120000,
+          "committed": 80093,
+          "lag": 39907,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 13.239,
+          "produced": 120000,
+          "committed": 81593,
+          "lag": 38407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 13.495,
+          "produced": 120000,
+          "committed": 83593,
+          "lag": 36407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 13.751,
+          "produced": 120000,
+          "committed": 84593,
+          "lag": 35407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 14.006,
+          "produced": 120000,
+          "committed": 86593,
+          "lag": 33407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 14.262,
+          "produced": 120000,
+          "committed": 88593,
+          "lag": 31407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 14.521,
+          "produced": 120000,
+          "committed": 90593,
+          "lag": 29407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 14.783,
+          "produced": 120000,
+          "committed": 92593,
+          "lag": 27407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 15.044,
+          "produced": 120000,
+          "committed": 93593,
+          "lag": 26407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 15.298,
+          "produced": 120000,
+          "committed": 95593,
+          "lag": 24407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 15.553,
+          "produced": 120000,
+          "committed": 97593,
+          "lag": 22407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 15.807,
+          "produced": 120000,
+          "committed": 99593,
+          "lag": 20407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 16.069,
+          "produced": 120000,
+          "committed": 101593,
+          "lag": 18407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 16.323,
+          "produced": 120000,
+          "committed": 103093,
+          "lag": 16907,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 16.58,
+          "produced": 120000,
+          "committed": 105093,
+          "lag": 14907,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 16.836,
+          "produced": 120000,
+          "committed": 107093,
+          "lag": 12907,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 17.095,
+          "produced": 120000,
+          "committed": 109093,
+          "lag": 10907,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 17.351,
+          "produced": 120000,
+          "committed": 110593,
+          "lag": 9407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 17.612,
+          "produced": 120000,
+          "committed": 112093,
+          "lag": 7907,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 17.867,
+          "produced": 120000,
+          "committed": 113593,
+          "lag": 6407,
+          "rate_in": 0.0,
+          "lag_only": 2,
+          "lag_rate": 2
+        },
+        {
+          "s": 18.12,
+          "produced": 120000,
+          "committed": 116093,
+          "lag": 3907,
+          "rate_in": 0.0,
+          "lag_only": 1,
+          "lag_rate": 1
+        },
+        {
+          "s": 18.373,
+          "produced": 120000,
+          "committed": 117093,
+          "lag": 2907,
+          "rate_in": 0.0,
+          "lag_only": 1,
+          "lag_rate": 1
+        },
+        {
+          "s": 18.628,
+          "produced": 120000,
+          "committed": 119363,
+          "lag": 637,
+          "rate_in": 0.0,
+          "lag_only": 1,
+          "lag_rate": 1
+        },
+        {
+          "s": 18.883,
+          "produced": 120000,
+          "committed": 120000,
+          "lag": 0,
+          "rate_in": 0.0,
+          "lag_only": 1,
+          "lag_rate": 1
+        }
+      ],
+      "send_s": 11.958,
+      "elapsed_s": 18.883,
+      "msg_s": 6355.0,
+      "max_lag": 46907,
+      "replicas": 2,
+      "resources": [
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 7821081000,
+            "bytes": 41238528,
+            "timestamp": "2026-12-12T20:38:25Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 0,
+            "bytes": 0,
+            "timestamp": "2026-12-12T20:38:11Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 7821081000,
+            "bytes": 41238528,
+            "timestamp": "2026-12-12T20:38:25Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 7821081000,
+            "bytes": 41238528,
+            "timestamp": "2026-12-12T20:38:25Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 11259986000,
+            "bytes": 43610112,
+            "timestamp": "2026-12-12T20:38:29Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 11259986000,
+            "bytes": 43610112,
+            "timestamp": "2026-12-12T20:38:29Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 7821081000,
+            "bytes": 41238528,
+            "timestamp": "2026-12-12T20:38:25Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 11259986000,
+            "bytes": 43610112,
+            "timestamp": "2026-12-12T20:38:29Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 7821081000,
+            "bytes": 41238528,
+            "timestamp": "2026-12-12T20:38:25Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 11259986000,
+            "bytes": 43610112,
+            "timestamp": "2026-12-12T20:38:29Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 7821081000,
+            "bytes": 41238528,
+            "timestamp": "2026-12-12T20:38:25Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 11259986000,
+            "bytes": 43610112,
+            "timestamp": "2026-12-12T20:38:29Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 7821081000,
+            "bytes": 41238528,
+            "timestamp": "2026-12-12T20:38:25Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 11259986000,
+            "bytes": 43610112,
+            "timestamp": "2026-12-12T20:38:29Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 7821081000,
+            "bytes": 41238528,
+            "timestamp": "2026-12-12T20:38:25Z"
+          }
+        },
+        {
+          "k8-87c7ea8e-2-744f6c8456-f6jvs": {
+            "cpu_ns": 7821081000,
+            "bytes": 41238528,
+            "timestamp": "2026-12-12T20:38:25Z"
+          },
+          "k8-87c7ea8e-2-744f6c8456-pknsx": {
+            "cpu_ns": 11259986000,
+            "bytes": 43610112,
+            "timestamp": "2026-12-12T20:38:29Z"
+          }
+        }
+      ],
+      "remaining": {
+        "/10.42.0.21": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "scale_in_s": 1.374,
+      "outputs": {
+        "valid": {
+          "count": 114000,
+          "unique": 114000,
+          "duplicates": 0
+        },
+        "dlq": {
+          "count": 6000,
+          "unique": 6000,
+          "duplicates": 0
+        }
+      }
+    }
+  ]
+}

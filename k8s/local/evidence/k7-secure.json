@@ -1,0 +1,172 @@
+{
+  "run": "openaq-check-ec25ef11",
+  "events": [
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 1,
+      "utc": "2026-12-13T02:45:16.594145+00:00",
+      "actor": "mongo",
+      "operation": "handshake",
+      "result": "TLSv1.3",
+      "resource": "mongo",
+      "prior": "0000000000000000000000000000000000000000000000000000000000000000",
+      "digest": "24546f3ee8a19744f612f7b3291fa33aaa28cf225387b1cd6a8264680da396ea"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 2,
+      "utc": "2026-12-13T02:45:16.626355+00:00",
+      "actor": "anonymous",
+      "operation": "find",
+      "result": "denied:13",
+      "resource": "airquality.latest",
+      "prior": "24546f3ee8a19744f612f7b3291fa33aaa28cf225387b1cd6a8264680da396ea",
+      "digest": "91caab0e71f61b4f0adddba99924fd543cc5956baa355b2b0ea76a019656c73c"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 3,
+      "utc": "2026-12-13T02:45:16.893244+00:00",
+      "actor": "writer",
+      "operation": "insert",
+      "result": "ok",
+      "resource": "airquality.latest",
+      "prior": "91caab0e71f61b4f0adddba99924fd543cc5956baa355b2b0ea76a019656c73c",
+      "digest": "dfc9a6dc8c3706c30508485cfa00ac8947ce2b31c29f253d48939b0e0a17c702"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 4,
+      "utc": "2026-12-13T02:45:16.904884+00:00",
+      "actor": "reader",
+      "operation": "find",
+      "result": "ok",
+      "resource": "airquality.latest",
+      "prior": "dfc9a6dc8c3706c30508485cfa00ac8947ce2b31c29f253d48939b0e0a17c702",
+      "digest": "31d0cdc65f67c234e2c9cf5070b5d5d76b3b5ca9403108aaba7c1845a82970d6"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 5,
+      "utc": "2026-12-13T02:45:16.906594+00:00",
+      "actor": "reader",
+      "operation": "update",
+      "result": "denied:13",
+      "resource": "airquality.latest",
+      "prior": "31d0cdc65f67c234e2c9cf5070b5d5d76b3b5ca9403108aaba7c1845a82970d6",
+      "digest": "a76a47de1c2a6bf5a1db0eb35bb82647204e9e34d5cb160970de96d56bfc08f5"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 6,
+      "utc": "2026-12-13T02:45:16.906667+00:00",
+      "actor": "reader",
+      "operation": "decrypt-payload",
+      "result": "verified:AES-256-GCM",
+      "resource": "airquality.latest",
+      "prior": "a76a47de1c2a6bf5a1db0eb35bb82647204e9e34d5cb160970de96d56bfc08f5",
+      "digest": "2893fb54dd13623f4a2f8403d5fe243397d70432e8cbea00554ad7fafcb8ed37"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 7,
+      "utc": "2026-12-13T02:45:16.906935+00:00",
+      "actor": "restore",
+      "operation": "tampered",
+      "result": "rejected",
+      "resource": "backup",
+      "prior": "2893fb54dd13623f4a2f8403d5fe243397d70432e8cbea00554ad7fafcb8ed37",
+      "digest": "3730770fa64f5ee4db2f8f075d36b4878ada298ad54ad808862d88e6738914f2"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 8,
+      "utc": "2026-12-13T02:45:16.906990+00:00",
+      "actor": "restore",
+      "operation": "wrong-key",
+      "result": "rejected",
+      "resource": "backup",
+      "prior": "3730770fa64f5ee4db2f8f075d36b4878ada298ad54ad808862d88e6738914f2",
+      "digest": "f1b7f9e9e3cd2995d01c8e5067d2dd83117f4952d8db00ba66419a9d61d9a118"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 9,
+      "utc": "2026-12-13T02:45:16.927204+00:00",
+      "actor": "writer",
+      "operation": "restore",
+      "result": "verified",
+      "resource": "airquality.recovered",
+      "prior": "f1b7f9e9e3cd2995d01c8e5067d2dd83117f4952d8db00ba66419a9d61d9a118",
+      "digest": "35386e36cd05e232fa581b63c0e45f16c52078b1cb7922f62fc513d259da91ce"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 10,
+      "utc": "2026-12-13T02:45:17.169245+00:00",
+      "actor": "mongo",
+      "operation": "ACCESS",
+      "result": "3",
+      "resource": "successful authentications",
+      "prior": "35386e36cd05e232fa581b63c0e45f16c52078b1cb7922f62fc513d259da91ce",
+      "digest": "37cb9f4ca6477a98b4d787e1c0fc29160ec411b5e0d14af430fb26d07813f7e9"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 11,
+      "utc": "2026-12-13T02:45:37.612297+00:00",
+      "actor": "broker",
+      "operation": "mTLS",
+      "result": "TLSv1.3",
+      "resource": "air-quality-k7",
+      "prior": "37cb9f4ca6477a98b4d787e1c0fc29160ec411b5e0d14af430fb26d07813f7e9",
+      "digest": "d65c2877d425e5ae84a434156ec0f514db8699471f530b56d3756edbd3b94099"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 12,
+      "utc": "2026-12-13T02:45:37.634796+00:00",
+      "actor": "anonymous",
+      "operation": "TLS-no-client-cert",
+      "result": "rejected",
+      "resource": "air-quality-k7",
+      "prior": "d65c2877d425e5ae84a434156ec0f514db8699471f530b56d3756edbd3b94099",
+      "digest": "74faf9019babbb8c5a9c7edb97a07349109c894c610ab6973b1c44c3d8591bd2"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 13,
+      "utc": "2026-12-13T02:45:39.494213+00:00",
+      "actor": "ingest",
+      "operation": "produce",
+      "result": "ok",
+      "resource": "air-quality-k7",
+      "prior": "74faf9019babbb8c5a9c7edb97a07349109c894c610ab6973b1c44c3d8591bd2",
+      "digest": "f04f2e602fce5632910967ba9a82e542b4ed02610fdd0efbe22ab02ec2bb78da"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 14,
+      "utc": "2026-12-13T02:45:39.847761+00:00",
+      "actor": "analytics",
+      "operation": "consume",
+      "result": "verified",
+      "resource": "air-quality-k7",
+      "prior": "f04f2e602fce5632910967ba9a82e542b4ed02610fdd0efbe22ab02ec2bb78da",
+      "digest": "15a4acef4bf7dbc1e62649836e7e2af6360e3354bbeeafd7feaf35659a2a18d7"
+    },
+    {
+      "run": "openaq-check-ec25ef11",
+      "seq": 15,
+      "utc": "2026-12-13T02:45:40.220098+00:00",
+      "actor": "analytics",
+      "operation": "produce",
+      "result": "denied:29",
+      "resource": "air-quality-k7",
+      "prior": "15a4acef4bf7dbc1e62649836e7e2af6360e3354bbeeafd7feaf35659a2a18d7",
+      "digest": "4cfbaa75c3a31b8a085b7b460937f61b1fba8dd83693f75f7b89fb6b5d4ffca0"
+    }
+  ],
+  "public": "c02114ea616693fd0323710800963cbfe80081dedb3dfb106e72e60eaeaf0467",
+  "signature": "a1fb845afe3edf49f29e261ceece27e9994c53441baa287c3fd311c9dce58858d93717fbead1cee6846de7a9a3da2502777c6e926171a3e096fc30a56b56a90b"
+}
