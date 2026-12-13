@@ -44,4 +44,4 @@ One file per topic, grouped by the parts of the project guideline.
 ## Kubernetes experiments
 
 - [Single-node deployment and recovery](../k8s/local/README.md)
-- [K7 security and governance](k7-security.md)
+- [Security and governance](security-and-governance.md)

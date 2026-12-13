@@ -5,6 +5,23 @@ One k3d node hosts Kafka (one KRaft broker), Spark Structured Streaming 3.5.9
 Streamlit runs in WSL. Only the `latest` query is enabled. The demo uses a
 synthetic OpenAQ-format reading and does not require an API key.
 
+## Deployment scope
+
+[k3d](https://k3d.io/stable/) runs the [K3s Kubernetes distribution](https://docs.k3s.io/)
+inside Docker. Kubernetes manages pod replacement, service discovery and persistent claims.
+The test uses one physical host. It measures recovery from a consumer restart while the
+node and its volumes remain available.
+
+| Execution environment | Components and responsibilities | Where to check |
+|---|---|---|
+| Kubernetes | Kafka broker, MongoDB, Services and persistent volume claims | [Service manifests](services.yaml) |
+| Kubernetes | One Spark consumer pod with two local threads, the latest query and a checkpoint volume | [Consumer manifest](consumer.yaml) |
+| WSL host | Synthetic input, Streamlit Live view, monitoring probes and browser checks | [Live check](smoke.py), [latency measurement](live_latency.py) |
+| Separate experiments | Local historical Spark jobs, HDFS and the three-broker Compose stack | [Project architecture](../../README.md#deployment-and-data-flow) |
+
+[Measured results and original logs](evidence/README.md) document the tests, their inputs
+and their limits. The single-node setup cannot demonstrate physical node failover.
+
 ## First run
 
 Use Linux x86-64, Docker, k3d 5.9.0, kubectl 1.34.5, Bash, curl, OpenSSL
@@ -97,7 +114,7 @@ next trigger and dashboard refresh. Two readings cannot establish latency
 percentiles. The node used 1.984 GiB at the final snapshot, with 4.4 GiB
 available in WSL. This is a point measurement on a small input.
 
-## K5 integration and latency test
+## Live dashboard latency from ingestion to browser display
 
 Run after the smoke test. Keep the topic quiet and the demo consumer at one
 replica. The test adds 21 synthetic keys, restarts the demo consumer once and
@@ -109,7 +126,7 @@ directory and Playwright's Chromium cache.
 deps=$(mktemp -d)
 python3 -m pip install --target "$deps" playwright==1.48.0
 PYTHONPATH="$deps" python3 -m playwright install chromium
-PYTHONPATH="$deps" python3 k8s/local/k5.py "/tmp/openaq-k5-$(date +%s)"
+PYTHONPATH="$deps" python3 k8s/local/live_latency.py "/tmp/openaq-live-latency-$(date +%s)"
 ```
 
 Allow several minutes. A new output directory contains the inputs, committed
@@ -150,14 +167,13 @@ server-side `updated_at`. The Live endpoint is the last required cell draw,
 which precedes physical display. Percentiles use nearest rank, positions
 10 and 19 of 20. Spark trigger duration is tracked separately.
 
-### Measured K5 run on 13 December 2026
+### Measured dashboard latency on 13 December 2026
 
-[Raw evidence](evidence/k5/run.json) · [Live after four refreshes](evidence/k5/live.png)
+[Raw evidence](evidence/live-latency/run.json) · [Live after four refreshes](evidence/live-latency/live.png)
 
-The screenshot shows 23 station/parameter keys, including two from the K4
-smoke tests. Run `k565773` added 21. Chromium drew all 20 timed readings
-with matching event times and values. The control row on the screenshot
-is `openaq-k565773-A`.
+The screenshot shows 23 station/parameter keys, including two from the initial
+smoke tests. The latency test added 21. Chromium drew all 20 timed readings
+with matching event times and values. The extra row is a control observation.
 
 | Interval in seconds | p50 | p95 |
 |---|---:|---:|
@@ -175,7 +191,7 @@ For a quick offline check of event-time ordering and separate keys for
 stations and pollutants, run `python3 -m pytest -q tests/test_latest_readings.py`
 in the project's Spark test environment.
 
-## K6 monitoring
+## Monitoring consumer outages and recovery
 
 Run `python3 k8s/local/monitor.py` in WSL. It polls every 10 s and emits JSON
 on stdout and local alerts on stderr. A missing Ready consumer, probe failure
@@ -188,7 +204,7 @@ one synthetic reading, checks its absence and requests one consumer in a
 finally block. If the script is forcibly killed during the outage, recover
 with `k8s/local/kube.sh scale deploy/consumer --replicas=1`.
 
-[Correlated events](evidence/k6.jsonl) for run `k6-8a3d3362` on 13 December
+[Correlated events](evidence/consumer-recovery.jsonl) from 13 December
 2026, UTC+7, share a run identifier and query name. The final event includes
 the Spark progress record, batch log and Mongo key.
 
@@ -204,22 +220,22 @@ Detection took 2.14 s with the drill's explicit probe. Recovery verification
 took 23.10 s from confirmed deletion. The cause was controlled scale-down.
 This tests a pod outage. The heartbeat timeout is a separate alert path.
 
-## K7 access and data handling
+## MongoDB access control and data handling
 
-See the [separate TLS, ACL, encrypted recovery and signed audit drill](../../docs/k7-security.md). Default services remain unchanged.
+See the [separate TLS, ACL, encrypted recovery and signed audit drill](../../docs/security-and-governance.md). Default services remain unchanged.
 
 `deploy.sh` bootstraps two database users with the root Secret and checks
 their roles on later deployments. The consumer receives the `stream-writer`
 URI (readWrite on airquality). The dashboard receives the `live-reader` URI
 (read on airquality) through a loopback tunnel. Run
-`python3 k8s/local/access.py` after ingestion. The [access test](evidence/k7.json)
+`python3 k8s/local/access.py` after ingestion. The [access test](evidence/mongodb-access.json)
 records the authenticated reader, a successful lookup and Mongo code 13 on
 an update with a nonmatching filter. This is an application-level test log.
 The local kubeconfig owner can still access Secrets. Role separation does
 not restrict the cluster administrator. No database-wide audit service,
 Kafka ACLs, internal TLS or at-rest encryption test is included.
 
-K5–K9 use synthetic data. The three production HTTP producers use HTTPS.
+These deployment tests use synthetic data. The three production HTTP producers use HTTPS.
 The shared HTTP error handler logs error type and status without exception
 text or query parameters. Before publishing real data, check the publisher
 terms and attribution in [OpenAQ's terms](https://docs.openaq.org/about/terms).
@@ -229,18 +245,14 @@ Check the actual OpenWeather plan before distribution. Its
 [monthly subscriptions](https://openweathermap.org/full-price) specify ODbL
 and attribution. No live keys or source extracts were used here.
 
-## K8 Kafka validator scaling
+## Scaling Kafka validators on a single node
 
-Use a sibling checkout of the forecast worktree or set `FORECAST_DIR` to
-its absolute path. The tested revision is `1e42961b407b526d4c9693b8e50801e77f87a12c`.
-The build uses the original validator and autoscaler functions. The probe
-requires kubelet stats access through the demo kubeconfig.
+The validator and autoscaler are included in this repository. The benchmark used
+revision `1e42961b407b526d4c9693b8e50801e77f87a12c`. To repeat that exact version,
+set `FORECAST_DIR` to a checkout of that commit. The probe needs access to
+kubelet statistics through the demo kubeconfig.
 
 ```bash
-# Only K8 uses this separate checkout. Run from the repository root.
-git fetch origin feat/forecast-autoscale
-git worktree add --detach ../openaq-k8-validator 1e42961b407b526d4c9693b8e50801e77f87a12c
-export FORECAST_DIR="$(realpath ../openaq-k8-validator)"
 k8s/local/validator-build.sh
 python3 k8s/local/scaling.py "/tmp/validator-$(date +%s).json" 120000
 ```
@@ -259,7 +271,7 @@ offsets and verifies every output key, value and rejection reason.
 | 120,000 | 1 | 33.102 | 3,625.2 | 83,269 | 60.3 |
 | 120,000 | 2 | 18.883 | 6,355.0 | 46,907 | 80.9 |
 
-See [30k](evidence/k8-30k.json) and [120k](evidence/k8-120k.json). Kubelet
+See [30k](evidence/validator-scaling-30k.json) and [120k](evidence/validator-scaling-120k.json). Kubelet
 samples update asynchronously. On the long run, the latest nonzero CPU
 counters observed were 31.53 CPU-seconds for one pod and 7.82 and 11.26
 for two. The sample windows end at different times, so these counters
@@ -279,7 +291,7 @@ a 5,000 threshold suggested one replica. The rate of 10,576/s with a
 3,000/s threshold suggested two after the cap. This compares recommendations.
 The script does not install a Kubernetes autoscaler.
 
-## K9 rehearsal and fallback
+## Deployment rehearsal, encrypted restore and fallback
 
 Run `k8s/local/rehearse.sh` after cluster setup with the dashboard Python
 dependencies and `cryptography` installed. Use the main demo namespace for presentation.
@@ -301,14 +313,14 @@ opened `consumer.py`. The build now normalises only the allowlisted source
 and jar copies and tests readability as UID 185 before deployment. To
 exercise this path, run `(umask 077 && k8s/local/rehearse.sh)`.
 
-[Encrypted rehearsal log](evidence/k9-encrypted.txt) records the Git base,
+[Encrypted rehearsal log](evidence/encrypted-restore.txt) records the Git base,
 the source copy digest and selected output. The run took 226 seconds
 from start through verification including the image build and deployment.
 The restore and comparison of two documents and two indexes took 0.0799 s.
 Namespace cleanup completed afterward. This small local drill does not
 measure recovery time for the full database or a host failure.
 
-[Earlier rehearsal log](evidence/k9.txt) includes the Git base and the SHA-256 digest
+[Earlier rehearsal log](evidence/restore-baseline.txt) includes the Git base and the SHA-256 digest
 of the file checksum listing for the local copy, including uncommitted work.
 The run took 121 seconds. Restoring and checking two documents and two indexes
 took 0.1123 seconds. The archive was temporary. This measures a collection
@@ -320,4 +332,4 @@ and advanced offsets. For a fallback, close Live and stop the cluster with
 `k3d cluster stop openaq`. Use `bash scripts/stack.sh serving` with the
 existing Compose Mongo data and `streamlit run src/dashboard/app.py` for
 a read-only walkthrough. Compose uses separate data and checkpoints.
-If no database is available, present the captured K5 screenshot and logs.
+If no database is available, present the captured Live dashboard screenshot and logs.

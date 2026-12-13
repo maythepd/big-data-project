@@ -5,36 +5,42 @@ A big-data pipeline for air quality in Vietnam. It combines two kinds of data:
 - **History:** the full OpenAQ historical archive on AWS S3, tens of millions of small compressed CSV files, downloaded once and processed in batch.
 - **Live:** current readings from three APIs (OpenAQ, WAQI and OpenWeather), streamed through Kafka every 10–60 minutes.
 
-Both end up in a replicated HDFS cluster, are cleaned into one Silver table, and are served to a dashboard through MongoDB. The live map reads the newest readings and the timeline reads history.
+## Deployment and data flow
 
+The project uses Lambda architecture. The batch path builds historical station and AQI tables.
+The streaming path supplies the latest observations to the Live map. The dashboard reads recent
+data from MongoDB and older periods from Gold Parquet.
+
+```text
+Batch      OpenAQ archive -> validation -> Near-Silver -> Silver -> Gold -> MongoDB summaries
+Streaming  API producers -> Kafka -> Spark -> HDFS archive, dead letters and stream Silver
+                                           -> MongoDB latest_readings
+Serving    MongoDB and older Gold periods -> Streamlit
 ```
-HISTORY (batch)
-OpenAQ S3 archive ─► data/raw (Bronze) ─► validate ─► compact ─► Near-Silver Parquet ─► HDFS
-                                                                                         │
-LIVE (streaming)                                                                         │
-OpenAQ / WAQI / OpenWeather APIs                                                         │
-  └─► producers ─► Kafka (3 brokers) ─► Spark consumer ─┬─► HDFS stream archive ─────────┤
-                                                        └─► MongoDB latest_readings      │
-                                                                   │                     ▼
-                                                                   │      Silver (history + stream, cleaned)
-                                                                   │                     │
-                                                                   │      Gold ─► MongoDB (time series)
-                                                                   ▼                     ▼
-                                                              dashboard: live map + timeline slider
-```
+
+The [single-node Kubernetes deployment](k8s/local/README.md) exercises the Live path.
+Kafka, Spark Structured Streaming and MongoDB run as Kubernetes workloads on K3s via k3d.
+A WSL producer sends synthetic readings and a Streamlit process in WSL displays them.
+The [deployment results](k8s/local/evidence/README.md) include measured latency, consumer
+recovery, access tests and validator scaling. All pods share one physical host.
+
+The historical batch runs on local storage. HDFS and the three-broker Kafka experiment use
+Docker Compose separately. Streaming Silver can be copied into the batch input when enabled.
+The local Kubernetes run does not establish multi-node availability or cloud performance.
 
 ## Current progress
 
 | Part | Status |
 |---|---|
+| [Kubernetes Live deployment](k8s/local/README.md) | Verified on one node with Kafka, Spark, MongoDB and a host-side dashboard |
 | Historical ingestion: S3 manifest, download (with parallel Kaggle sessions), validation, schema inspection | Done |
 | Historical preprocessing: compaction, Near-Silver Parquet | Done |
 | Uploading raw files to HDFS (`stage_to_hdfs.py`) | Done |
 | Station catalogs and producers for OpenAQ, WAQI and OpenWeather | Done |
 | Producers count a reading as sent only after Kafka confirms it | Written; logic tested locally |
 | Producers in containers, restarted after a crash or a Docker restart | Written; not yet run in Docker |
-| Simulated HDFS cluster in Docker: 1 NameNode and 4 DataNodes, 3 copies of every block | Running in local OpenAQ pilot; fault-injection drills pending |
-| Kafka cluster in Docker: 3 brokers, 3 copies of every message | Running in local OpenAQ pilot |
+| Simulated HDFS cluster in Docker: 1 NameNode and 4 DataNodes, 3 copies of every block | Tested separately in the [fault tolerance experiments](docs/fault-tolerance-report.md) |
+| Kafka cluster in Docker: 3 brokers, 3 copies of every message | Tested in the local OpenAQ pilot |
 | Spark streaming consumer: stream archive in HDFS and `latest_readings` in MongoDB | Local OpenAQ API → Kafka → Spark → HDFS/MongoDB verified |
 | Consumer queries restart independently; Kafka start offsets configurable | Written; tested with simulated queries |
 | OpenAQ Silver streaming with historical rules | v1.3 tested with local Spark commits. Existing deployments remain unchanged. |
@@ -44,7 +50,7 @@ OpenAQ / WAQI / OpenWeather APIs                                                
 | MongoDB serving database (replaces PostgreSQL) | Done; global hourly keeps the last 12 Gold months, older ones are read from Gold |
 | Streamlit dashboard (`src/dashboard/`) | Running locally |
 | Lite Docker stack (`scripts/stack.sh`) | Written; not yet measured |
-| WAQI and OpenWeather in Gold | To be built ([see below](#to-be-built)) |
+| WAQI and OpenWeather in Gold | [Station matching and fallback](src/gold/build_gold.py) implemented. Full rebuild validation pending. |
 
 "Tested locally" refers to PySpark 3.5.9 and MongoDB 8.0.4. The OpenAQ Docker
 pipeline has run end to end. WAQI/OpenWeather and the team's physical HDFS
@@ -53,6 +59,7 @@ cluster still require end-to-end validation.
 ## Repository layout
 
 ```
+k8s/local/                   Kubernetes manifests, deployment scripts and measured results
 docker-compose.yml           Kafka: 3 brokers, topic creation, Kafka UI
 docker-compose.hdfs.yml      HDFS: NameNode, 4 DataNodes and an hdfs-client container
 docker-compose.serving.yml   MongoDB for the dashboard
@@ -331,14 +338,14 @@ HDFS paths:
 - **Lose an HDFS machine:** `docker stop datanode2`. After about a minute the NameNode marks it dead and copies its blocks to the other DataNodes. Watch with `docker compose -f docker-compose.hdfs.yml run --rm hdfs-client hdfs fsck /openaq -files -blocks -locations` until `Under-replicated blocks` returns to 0. Bring it back with `docker start datanode2`; HDFS then removes the extra copies.
 - **Lose the consumer:** `docker restart spark-consumer`. The archive continues from its checkpoint without gaps or duplicates.
 
-## To be built
+## Remaining deployment work
 
-1. **WAQI and OpenWeather in Gold:** match their stations to OpenAQ locations and fill the hours OpenAQ is missing.
+1. Validate station matching and gap filling across the complete Silver rebuild.
 2. **Publish Silver and Gold to the team's HDFS cluster,** and point the streaming consumer at it.
 3. **Today's hourly curve:** Silver and Gold are rebuilt daily, so the timeline ends at the last run and `latest_readings` holds only one value per station. Either run them more often with `--since`, or have the consumer also write recent readings to MongoDB.
 4. **Scheduling** for the daily Silver run and the station catalog refresh.
 5. **OpenWeather backfill:** OpenWeather's `/air_pollution/history` endpoint (free, hourly, back to November 2020) can fill gaps when its producer was down. OpenAQ gaps are filled by the historical archive.
-6. **Forecasting and graph analysis:** MLlib forecasts and GraphFrames on station data.
+6. Recheck the [forecast inputs](docs/forecasting.md) and [station graph](src/graph/station_graph.py) when the historical data changes.
 
 ## Notes
 

@@ -87,9 +87,9 @@ tiers, month pruning in the cold read, and which months the loader keeps.
   - the dashboard sidebar now credits all three sources.
 - **Checked:**
   - Compose uses ignored `.env` files. The [K3d demo](../k8s/local/README.md) generates Mongo Secrets within its namespace;
-  - the synthetic K7 records have no personal identifiers. Check other artifacts separately before release.
+  - the synthetic access-control test records have no personal identifiers. Check other artifacts separately before release.
   - every Silver row carries `source_block`, `rules_version` and `build_run_id`.
 - **Open:**
   - a public extract would need WAQI removed, each OpenAQ provider's licence checked, the ODbL
     applied, and its README licence text corrected;
-  - [K7](k7-security.md) verified mutual TLS, Kafka ACLs, Mongo TLS, authenticated backup and audit receipts in a temporary namespace. The default k3d services and Compose still need transport hardening.
+  - [The isolated security test](security-and-governance.md) verified mutual TLS, Kafka ACLs, Mongo TLS, authenticated backup and audit receipts in a temporary namespace. The default k3d services and Compose still need transport hardening.

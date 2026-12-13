@@ -32,7 +32,7 @@ from pymongo.errors import OperationFailure
 from protected import encoded, event, verify, seal, unseal
 
 HERE = Path(__file__).resolve().parent
-TOPIC = "air-quality-k7"
+TOPIC = "air-quality-security-test"
 
 
 def kube(*args, payload=None, timeout=80):
@@ -127,7 +127,7 @@ def mongo_test(ca, path, log):
            "/keys/server.pem", "--tlsCAFile", "/keys/ca.pem", "--tlsAllowConnectionsWithoutCertificates"],
            {"server.pem": pem(certificate("mongo", ca)), "ca.pem": path.read_bytes()}, 27017, "900Mi")
     args = dict(host="127.0.0.1", port=port, tls=True, tlsCAFile=str(path), directConnection=True,
-                serverSelectionTimeoutMS=12000, connectTimeoutMS=4000, appname="k7-drill")
+                serverSelectionTimeoutMS=12000, connectTimeoutMS=4000, appname="security-test")
     with forward("mongo", port, 27017, ssl.create_default_context(cafile=str(path))) as protocol:
         log("mongo", "handshake", protocol, "mongo")
         options = dict(args, serverSelectionTimeoutMS=3000)
@@ -151,7 +151,7 @@ def mongo_test(ca, path, log):
         def client(actor):
             return MongoClient(**args, username=actor, password=accounts[actor], authSource="airquality")
         with client("writer") as w, client("reader") as r:
-            row = {"_id": "synthetic-k7", "pm25": 23.5}
+            row = {"_id": "synthetic-security", "pm25": 23.5}
             field_key = secrets.token_bytes(32)
             w.airquality.latest.insert_one({"_id": row["_id"], "ciphertext": seal(BSON.encode(row), field_key)})
             log("writer", "insert", "ok", "airquality.latest")
@@ -229,10 +229,10 @@ auto.create.topics.enable=false
     start = """set -eu
 export KAFKA_HEAP_OPTS="-Xms128m -Xmx320m"
 cd /opt/kafka
-bin/kafka-storage.sh format -t 4L6g3nShT-eMCtK--X86sw -c /keys/k7.properties
-exec bin/kafka-server-start.sh /keys/k7.properties"""
+bin/kafka-storage.sh format -t 4L6g3nShT-eMCtK--X86sw -c /keys/broker.properties
+exec bin/kafka-server-start.sh /keys/broker.properties"""
     launch("broker", "apache/kafka:3.9.0", ["bash","-c",start],
-           {"ca.pem":path.read_bytes(),"k7.properties":config.encode(),"broker.p12":store}, 9092, "900Mi")
+           {"ca.pem":path.read_bytes(),"broker.properties":config.encode(),"broker.p12":store}, 9092, "900Mi")
     def client(actor):
         keyfile = path.parent/(actor+".pem")
         keyfile.write_bytes(pem(certificate(actor, ca)))
@@ -265,7 +265,7 @@ exec bin/kafka-server-start.sh /keys/k7.properties"""
         finally:
             admin.close()
         time.sleep(1)
-        record = b'{"station":"synthetic-k7","pm25":23.5}'
+        record = b'{"station":"synthetic-security","pm25":23.5}'
         def publish(actor):
             producer = KafkaProducer(**client(actor),enable_idempotence=False, max_block_ms=12000)
             try:
@@ -299,7 +299,7 @@ def cleanup_namespace(run, uid, owner):
     if not re.fullmatch(r"openaq-check-[a-f0-9]{8}", run) or not uid or not owner:
         raise ValueError("Invalid rehearsal namespace")
     meta = json.loads(kube("get", "namespace", run, "-o", "json"))["metadata"]
-    if meta["uid"] != uid or meta["labels"].get("openaq-k7-owner") != owner:
+    if meta["uid"] != uid or meta["labels"].get("openaq-security-owner") != owner:
         raise RuntimeError("Namespace changed, refusing cleanup")
     options = dict(apiVersion="v1", kind="DeleteOptions", preconditions=dict(uid=uid))
     config = Path(os.getenv("XDG_DATA_HOME", Path.home()/".local/share"))/"openaq-k3d/kubeconfig"
@@ -329,12 +329,12 @@ def exercise(only, destination):
         print(actor, operation, result, flush=True)
     print("Namespace", run, flush=True)
     owner = secrets.token_hex(16)
-    ns = dict(apiVersion="v1", kind="Namespace", metadata=dict(name=run, labels={"openaq-k7-owner":owner}))
+    ns = dict(apiVersion="v1", kind="Namespace", metadata=dict(name=run, labels={"openaq-security-owner":owner}))
     created = json.loads(kube("create", "-f", "-", "-o", "json", payload=json.dumps(ns)))
     uid = created["metadata"]["uid"]
     try:
         with tempfile.TemporaryDirectory() as directory:
-            ca = certificate("K7")
+            ca = certificate("OpenAQ Security Test")
             path = Path(directory)/"ca.pem"
             path.write_bytes(ca[1].public_bytes(ser.Encoding.PEM))
             for name in only:

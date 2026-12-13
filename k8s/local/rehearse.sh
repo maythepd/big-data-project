@@ -19,12 +19,12 @@ k=k8s/local/kube.sh
 [[ $OPENAQ_NAMESPACE =~ ^openaq-check-[0-9a-f]{8}$ ]]
 owner=$(openssl rand -hex 16)
 uid=$("$k" create namespace "$OPENAQ_NAMESPACE" --dry-run=client -o json |
-    "$k" label --local -f - "openaq-k9-owner=$owner" -o json |
+    "$k" label --local -f - "openaq-rehearsal-owner=$owner" -o json |
     "$k" create -f - -o jsonpath='{.metadata.uid}')
 cleanup_rehearsal() {
     # Check ownership locally and bind the API deletion to the original UID.
     local identity
-    identity=$("$k" get namespace "$OPENAQ_NAMESPACE" -o jsonpath='{.metadata.uid}/{.metadata.labels.openaq-k9-owner}')
+    identity=$("$k" get namespace "$OPENAQ_NAMESPACE" -o jsonpath='{.metadata.uid}/{.metadata.labels.openaq-rehearsal-owner}')
     if [[ -z "$uid" || "$identity" != "$uid/$owner" ]]; then
         echo 'Rehearsal namespace changed, refusing cleanup' >&2
         return 1

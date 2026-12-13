@@ -43,7 +43,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--drill", action="store_true", help="temporarily scale the demo consumer to zero")
     args = parser.parse_args()
-    run = "k6-" + uuid4().hex[:8]
+    run = "outage-" + uuid4().hex[:8]
 
     def emit(event, **fields):
         item = dict(utc=now().isoformat(), run=run, query="latest", event=event, **fields)

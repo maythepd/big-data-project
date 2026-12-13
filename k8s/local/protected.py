@@ -7,7 +7,9 @@ import secrets
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-HEADER = b"OpenAQ-K7-v1"
+HEADER = b"OpenAQ-backup-v2"
+# Preserve the authenticated file signature used by the original backup drill.
+LEGACY_HEADER = bytes.fromhex("4f70656e41512d4b372d7631")
 
 
 def seal(payload, key):
@@ -18,10 +20,11 @@ def seal(payload, key):
 
 
 def unseal(blob, key):
-    if not blob.startswith(HEADER) or len(blob) < len(HEADER)+28 or len(key) != 32:
+    header = LEGACY_HEADER if blob.startswith(LEGACY_HEADER) else HEADER
+    if not blob.startswith(header) or len(blob) < len(header)+28 or len(key) != 32:
         raise ValueError("Invalid backup envelope")
-    n = len(HEADER)
-    return AESGCM(key).decrypt(blob[n:n+12], blob[n+12:], HEADER)
+    n = len(header)
+    return AESGCM(key).decrypt(blob[n:n+12], blob[n+12:], header)
 
 
 def encoded(row):

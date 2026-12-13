@@ -1,4 +1,4 @@
-"""Small offline regression for the same speed-layer query exercised by K5."""
+"""Small offline regression for the same speed-layer query exercised by the browser latency test."""
 import json
 
 from pyspark.sql import functions as F

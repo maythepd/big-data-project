@@ -1,0 +1,17 @@
+{
+  "description": "Interim Silver reconciliation through December 2017. Historical timestamp repairs and temporal checks were pending. Conflict candidates are already counted in the input.",
+  "observed_at": "2026-12-13T22:09+07:00",
+  "months_planned": 183,
+  "scope": "receipts only",
+  "deep": false,
+  "contract": "9c342b5e3910d425846ebbf05dcd9d5af7d9809c4d8792f2cae42e982e5aec5a",
+  "months": 76,
+  "repair": false,
+  "r14": 0,
+  "rows_in": 228489611,
+  "silver": 118966371,
+  "quarantine": 0,
+  "dedup_removed": 109523240,
+  "conflict_keys": 580,
+  "conflict_candidates": 163960
+}

@@ -1,4 +1,4 @@
-"""Executed in the K8 probe pod, with the forecast branch's original Kafka client."""
+"""Executed in the validator scaling probe pod, with the forecast branch's original Kafka client."""
 import hashlib
 import json
 import sys

@@ -175,7 +175,7 @@ def late_only(out, coll):
 
 
 def run(out, page, coll):
-    run_id = "k5" + uuid4().hex[:5]
+    run_id = "live-" + uuid4().hex[:5]
     result = {"run": run_id, "before": checkpoint(), "waves": []}
     last = result["before"]
     expected, previous, samples = {}, {}, []
@@ -240,7 +240,7 @@ def run(out, page, coll):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or not __debug__:
-        raise SystemExit("Usage: python3 k5.py NEW_OUTPUT_DIRECTORY (assertions required)")
+        raise SystemExit("Usage: python3 live_latency.py NEW_OUTPUT_DIRECTORY (assertions required)")
     output = Path(sys.argv[1])
     output.mkdir(parents=True)
     with demo_connection(), MongoClient(os.environ["MONGODB_URI"], tz_aware=True) as client, live_page() as page:

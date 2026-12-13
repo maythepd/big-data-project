@@ -19,7 +19,7 @@ def k(*args, data=None, timeout=120):
 
 def deploy(name, replicas, run, helper=False):
     labels = {"app": name, "experiment": run}
-    container = dict(name="client", image="openaq-validator:k8", imagePullPolicy="Never",
+    container = dict(name="client", image="openaq-validator:scaling", imagePullPolicy="Never",
                      env=[dict(name="KAFKA_BOOTSTRAP_SERVERS", value="kafka:9092")],
                      resources=dict(requests=dict(cpu="100m", memory="96Mi"),
                                     limits=dict(cpu="2" if helper else "1", memory="384Mi")))
@@ -44,7 +44,7 @@ def resources(name):
 
 
 def compare(folder):
-    run = "k8-" + uuid4().hex[:8]
+    run = "scaling-" + uuid4().hex[:8]
     helper = run + "-probe"
     result = dict(run=run, utc=datetime.now(timezone.utc).isoformat(), trials=[])
     print(run, flush=True)

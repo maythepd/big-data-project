@@ -33,7 +33,7 @@ def test_backup_roundtrip_and_failure_modes():
 
 
 def test_audit_integrity_and_results():
-    path = LOCAL / "evidence/k7-secure.json"
+    path = LOCAL / "evidence/signed-security-audit.json"
     assert verify_file(path) == 15
     receipt = json.loads(path.read_text())
     rows = receipt["events"]
@@ -47,3 +47,11 @@ def test_audit_integrity_and_results():
     for modified in (changed, rows[::-1], rows[1:], rows[:-1], []):
         with pytest.raises((InvalidSignature, ValueError)):
             verify(modified, receipt["run"], bytes.fromhex(receipt["signature"]), public)
+
+
+def test_original_backup_format_can_still_be_read():
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    prefix = bytes.fromhex('4f70656e41512d4b372d7631')
+    key, nonce = secrets.token_bytes(32), secrets.token_bytes(12)
+    ciphertext = AESGCM(key).encrypt(nonce, b'original fixture', prefix)
+    assert unseal(prefix + nonce + ciphertext, key) == b'original fixture'
