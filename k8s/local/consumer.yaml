@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: stream-state}
+spec:
+  storageClassName: local-path
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: stream-config}
+data:
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  STREAM_TOPIC: air-quality-demo
+  STREAM_QUERIES: latest
+  STREAM_HDFS_ROOT: file:///state/openaq
+  STREAM_PROGRESS_LOG: /state/progress.jsonl
+  MONGO_HOST: mongo
+  SPARK_LOCAL_IP: "127.0.0.1"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: consumer}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: consumer}
+  template:
+    metadata:
+      labels: {app: consumer}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 185
+        runAsGroup: 185
+        fsGroup: 185
+      containers:
+        - name: consumer
+          image: openaq-latest:3.5.9
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef: {name: stream-config}
+          env:
+            - name: MONGODB_URI
+              valueFrom:
+                secretKeyRef: {name: stream-writer, key: uri}
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {cpu: "2", memory: 1792Mi}
+          readinessProbe:
+            exec:
+              command: ["test", "-s", "/state/openaq/checkpoints/latest_readings/metadata"]
+            periodSeconds: 5
+          volumeMounts:
+            - {name: state, mountPath: /state}
+      volumes:
+        - name: state
+          persistentVolumeClaim: {claimName: stream-state}

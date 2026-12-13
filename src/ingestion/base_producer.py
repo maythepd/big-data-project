@@ -72,8 +72,10 @@ class BaseProducer:
             return self.breaker.call(self.api.get, url, **kwargs)
         except CircuitOpen:
             return None
-        except Exception:
-            self.log.exception("request failed: %s", url)
+        except Exception as exc:
+            # Prepared URLs and HTTP exception messages can contain API keys.
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            self.log.error("request failed (%s, status=%s)", type(exc).__name__, status)
             return None
 
     def run_once(self):
@@ -115,8 +117,8 @@ class BaseProducer:
         while True:
             try:
                 self.run_once()
-            except Exception:
-                self.log.exception("cycle failed, retrying next cycle")
+            except Exception as exc:
+                self.log.error("cycle failed (%s), retrying next cycle", type(exc).__name__)
             if once:
                 return
             time.sleep(self.poll_seconds)

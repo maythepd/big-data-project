@@ -1,0 +1,1 @@
+{"utc": "2026-12-12T20:33:47.570522+00:00", "identity": {"authenticatedUsers": [{"user": "live-reader", "db": "airquality"}], "authenticatedUserRoles": [{"role": "read", "db": "airquality"}]}, "collection": "airquality.latest_readings", "read": {"station_id": "openaq-demo-33370aad"}, "update_denied": 13}
