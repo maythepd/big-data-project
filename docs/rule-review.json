@@ -1,0 +1,172 @@
+{
+  "2025-01": {
+    "spatial": {
+      "eligible": 95523,
+      "extra_detected": 34748,
+      "fixed": 103294,
+      "missed": 8020,
+      "observed_swap": 0,
+      "range_detected": 61771,
+      "rows": 104539
+    },
+    "temporal": {
+      "gap3h_batch_rejects_only": 42,
+      "gap3h_flatline_batch_only": 61,
+      "gap3h_flatline_both": 1097,
+      "gap3h_flatline_live_only": 0,
+      "gap3h_live_rejects_only": 0,
+      "gap3h_spike_batch_only": 0,
+      "gap3h_spike_both": 6,
+      "gap3h_spike_live_only": 0,
+      "ms_collisions": 0,
+      "ordered_batch_rejects_only": 0,
+      "ordered_flatline_batch_only": 0,
+      "ordered_flatline_both": 1158,
+      "ordered_flatline_live_only": 0,
+      "ordered_live_rejects_only": 0,
+      "ordered_spike_batch_only": 0,
+      "ordered_spike_both": 6,
+      "ordered_spike_live_only": 0,
+      "rows": 103905
+    }
+  },
+  "2026-10": {
+    "spatial": {
+      "eligible": 270430,
+      "extra_detected": 198539,
+      "fixed": 277965,
+      "missed": 9573,
+      "observed_swap": 0,
+      "range_detected": 74459,
+      "rows": 282571
+    },
+    "temporal": {
+      "gap3h_batch_rejects_only": 449,
+      "gap3h_flatline_batch_only": 449,
+      "gap3h_flatline_both": 2403,
+      "gap3h_flatline_live_only": 0,
+      "gap3h_live_rejects_only": 7,
+      "gap3h_spike_batch_only": 1,
+      "gap3h_spike_both": 2,
+      "gap3h_spike_live_only": 7,
+      "ms_collisions": 0,
+      "ordered_batch_rejects_only": 0,
+      "ordered_flatline_batch_only": 0,
+      "ordered_flatline_both": 2852,
+      "ordered_flatline_live_only": 0,
+      "ordered_live_rejects_only": 7,
+      "ordered_spike_batch_only": 1,
+      "ordered_spike_both": 2,
+      "ordered_spike_live_only": 7,
+      "rows": 282571
+    }
+  },
+  "units": {
+    "actions": {
+      "relabel_c": 12,
+      "relabel_f": 2,
+      "suspect": 43
+    },
+    "alternative_median_error": 1.4701590909090916,
+    "channels": 24535,
+    "declared_median_error": 26.735793078282867,
+    "error_improved": 14,
+    "review": [
+      {
+        "action": "relabel_c",
+        "n_neighbours": 1.0,
+        "ref_hours": 4.0,
+        "rows": 47,
+        "sensors_id": "5244233"
+      },
+      {
+        "action": "relabel_c",
+        "n_neighbours": 1.0,
+        "ref_hours": 56.0,
+        "rows": 709,
+        "sensors_id": "5244283"
+      },
+      {
+        "action": "relabel_c",
+        "n_neighbours": 1.0,
+        "ref_hours": 10.0,
+        "rows": 49844,
+        "sensors_id": "5244387"
+      },
+      {
+        "action": "relabel_c",
+        "n_neighbours": 1.0,
+        "ref_hours": 69.0,
+        "rows": 26710,
+        "sensors_id": "5244437"
+      },
+      {
+        "action": "relabel_c",
+        "n_neighbours": 1.0,
+        "ref_hours": 36.0,
+        "rows": 61834,
+        "sensors_id": "5244455"
+      },
+      {
+        "action": "relabel_c",
+        "n_neighbours": 1.0,
+        "ref_hours": 135.0,
+        "rows": 25843,
+        "sensors_id": "5244461"
+      },
+      {
+        "action": "relabel_c",
+        "n_neighbours": 1.0,
+        "ref_hours": 23.0,
+        "rows": 17405,
+        "sensors_id": "5244463"
+      },
+      {
+        "action": "relabel_c",
+        "n_neighbours": 1.0,
+        "ref_hours": 56.0,
+        "rows": 26654,
+        "sensors_id": "5244465"
+      },
+      {
+        "action": "relabel_c",
+        "n_neighbours": 1.0,
+        "ref_hours": 126.0,
+        "rows": 29680,
+        "sensors_id": "5244597"
+      },
+      {
+        "action": "relabel_f",
+        "n_neighbours": 1.0,
+        "ref_hours": 7.0,
+        "rows": 29,
+        "sensors_id": "6194621"
+      },
+      {
+        "action": "relabel_f",
+        "n_neighbours": 1.0,
+        "ref_hours": 5.0,
+        "rows": 5,
+        "sensors_id": "6649832"
+      },
+      {
+        "action": "relabel_c",
+        "n_neighbours": 1.0,
+        "ref_hours": 24.0,
+        "rows": 1999,
+        "sensors_id": "6661905"
+      },
+      {
+        "action": "relabel_c",
+        "n_neighbours": 6.0,
+        "ref_hours": 1.0,
+        "rows": 1,
+        "sensors_id": "7812303"
+      }
+    ],
+    "tied_rows": 0,
+    "twin_pairs": 103,
+    "weak_relabels": 13,
+    "weak_rows": 240760
+  }
+}

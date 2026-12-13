@@ -1,6 +1,6 @@
 """values/units checks: units, sentinels, distributions and outliers (impact of the draft rules).
 
-Uses src/silver/rules.py + config/silver_rules_v1.yaml so the measured counts
+Uses src/silver/rules.py + config/silver_rules_v1_3.yaml so the measured counts
 are those the Silver build will produce. Read-only on near_silver_compact.
 
 Outputs (CSV unless noted):

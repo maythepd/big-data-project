@@ -34,7 +34,7 @@ def main():
     spark = (SparkSession.builder.appName("OpenAQ-Gold-Validate")
              .config("spark.sql.session.timeZone", "UTC").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
-    checks, ok = {}, True
+    checks, ok = {}, False
     try:
         for key in args.months:
             start, end = month_range(key)
@@ -46,6 +46,7 @@ def main():
                 F.count(F.when((F.col("value_mean") < F.col("value_min") - TOLERANCE)
                                | (F.col("value_mean") > F.col("value_max") + TOLERANCE), 1)).alias("mean_outside_min_max"),
                 F.count(F.when(F.col("value_mean").isNull(), 1)).alias("null_mean"),
+                F.count(F.when(F.isnan("value_mean") | (F.abs("value_mean") == float("inf")), 1)).alias("nonfinite_mean"),
                 F.sum(F.when(~F.col("origin").isin("waqi", "openweather"), F.col("n_readings"))).alias("n_readings"),
                 F.count(F.when(F.col("origin").isin("waqi", "openweather"), 1)).alias("source_rows"),
                 F.count(F.when(F.col("lat").isNull(), 1)).alias("rows_without_coords"),
@@ -58,7 +59,7 @@ def main():
             m = {k: int(v or 0) for k, v in s.items()}
             m["parameters_with_several_units"] = units
             fails = [n for n in ["outside_month", "mean_outside_min_max", "null_mean",
-                                 "parameters_with_several_units"] if m[n]]
+                                 "nonfinite_mean", "parameters_with_several_units"] if m[n]]
             if m["rows"] != m["keys"]:
                 fails.append("duplicate_keys")
             if not args.with_stream:
@@ -68,14 +69,15 @@ def main():
                 if usable != m["n_readings"]:
                     fails.append("n_readings_vs_silver")
             m["fails"] = fails
-            ok = ok and not fails
             checks[key] = m
             print(key, json.dumps(m), flush=True)
+        ok = all(not m["fails"] for m in checks.values())
     finally:
         out = {"ok": ok, "checked_utc": datetime.now(timezone.utc).isoformat(), "months": checks}
         (report / "checks.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
         spark.stop()
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

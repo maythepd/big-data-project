@@ -37,6 +37,7 @@ from src.common.config import LAKE as DEFAULT_LAKE
 LAYERS = {
     "near_silver": "near_silver_compact/year={y}/month={m}",
     "silver": "silver/measurements/year={y}/month={m}",
+    "silver_conflicts": "silver/conflicts/job={key}",
     "silver_quarantine": "silver/quarantine/job={key}",
     "gold_hourly": "gold/station_hourly/year={y}/month={m}",
     "aqi_hourly": "gold/station_hourly_aqi/year={y}/month={m}",

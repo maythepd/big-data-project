@@ -1,0 +1,49 @@
+[
+  {
+    "site": 61484,
+    "name": "Bay Area mobile analysis",
+    "is_vn": false,
+    "utc": "2017-12-22T07:00:00Z",
+    "inputs": [
+      "no2"
+    ],
+    "previous_us": 1,
+    "main": "no2",
+    "previous_vn": null,
+    "local_date": "2017-12-22",
+    "previous_daily_us": null,
+    "previous_daily_vn": null
+  },
+  {
+    "site": 61488,
+    "name": "London mobile analysis",
+    "is_vn": false,
+    "utc": "2019-10-31T23:00:00Z",
+    "inputs": [
+      "no2",
+      "pm25"
+    ],
+    "previous_us": 2,
+    "main": "no2",
+    "previous_vn": null,
+    "local_date": "2019-10-31",
+    "previous_daily_us": null,
+    "previous_daily_vn": null
+  },
+  {
+    "site": 61509,
+    "name": "Houston mobile analysis",
+    "is_vn": false,
+    "utc": "2018-03-31T06:00:00Z",
+    "inputs": [
+      "no2",
+      "pm25"
+    ],
+    "previous_us": 0,
+    "main": "no2",
+    "previous_vn": null,
+    "local_date": "2018-03-31",
+    "previous_daily_us": null,
+    "previous_daily_vn": null
+  }
+]

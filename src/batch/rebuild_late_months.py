@@ -9,8 +9,8 @@ run id (<run>_silver, <run>_gold, ...), so the earlier runs' done markers stay a
   r14          flag_temporal_outliers.py
   silver_check validate_silver.py
   gold         build_gold.py --stream none
-  aqi          build_aqi_daily.py
   gold_check   validate_gold.py
+  aqi          build_aqi_daily.py
   qc           sensor_quarantine.py (stuck-sensor periods over the whole history; a trial keeps CURRENT)
   mongo        mongo_backup.py dump first (the serving layer's version to go back to),
                then load_mongo.py --months --quarantine (needs the mongo container), then
@@ -28,6 +28,7 @@ resume through their own done markers. A bad rebuild is undone with
         --archive-manifest reports/archive_changes_2026_11_30/manifest.csv [--only silver] [--months 2026-10]
 """
 import argparse
+import hashlib
 from datetime import datetime, timezone
 import json
 import os
@@ -45,14 +46,15 @@ from src.common.config import LAKE
 from src.serving.mongo_tiers import HOT_MONTHS, gold_months, hot_from
 
 ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_RULES = ROOT / "config" / "silver_rules_v1_3.yaml"
 SPARK_HOME = Path(os.environ.get("SPARK_HOME", Path.home() / "apps" / "spark-3.5.5-bin-hadoop3"))
 PYTHON = os.environ.get("PYSPARK_PYTHON", str(Path.home() / "miniconda3" / "bin" / "python3"))
-STEPS = ["near_silver", "silver", "r14", "silver_check", "gold", "aqi", "gold_check", "qc", "mongo", "dashboard"]
-# Only R01-R13 are month-local: R14 (+-168 h), Gold (+-6 h) and AQI (2 days back, 1 ahead) read the
+STEPS = ["near_silver", "silver", "r14", "silver_check", "gold", "gold_check", "aqi", "qc", "mongo", "dashboard"]
+# R01-R13 and R15 are month-local: R14 (+-168 h), Gold (+-6 h) and AQI (2 days back, 1 ahead) read the
 # neighbouring months, so a one-month trial's R14/Gold/AQI are stale once those months are rebuilt.
-BUILDS = {"silver_build": ("silver", ["silver_quarantine"])}
+BUILDS = {"silver_build": ("silver", ["silver_quarantine", "silver_conflicts"])}
 CROSS_MONTH = ("r14", "gold", "aqi")
-BASE_SILVER_RUN = "silver_v1_2_02"
+BASE_SILVER_RUN = "silver_v1_3_01"
 BASE_ARCHIVE_RUN = "archive_recent_01"
 # cores / driver memory that ran on this 7.7 GB machine (logs/run_*.sh); gold: docs/spark-and-kafka-scaling.md
 SPARK = {"silver": ("8", "3g"), "r14": ("8", "3g"), "silver_check": ("8", "3g"), "gold": ("4", "3g"),
@@ -183,11 +185,11 @@ class Rebuild:
             if f.name not in planned and not (done / f.name).exists():
                 shutil.copy2(f, done / f.name)
                 seeded += 1
-        self.snapshot(["silver", "silver_quarantine"], months)
+        self.snapshot(["silver", "silver_quarantine", "silver_conflicts"], months)
         self.call("silver", spark_submit("silver", "src/silver/build_silver.py", "--run-id", run, "--months", *jobs))
         self.complete(run)
         return {"seeded_done_markers": seeded, "jobs": jobs,
-                "versions": self.record(["silver", "silver_quarantine"], months, run, "near_silver")}
+                "versions": self.record(["silver", "silver_quarantine", "silver_conflicts"], months, run, "near_silver")}
 
     def r14(self):
         months = self.layers["r14"]
@@ -271,6 +273,11 @@ class Rebuild:
 
     def go(self):
         steps = self.args.only or STEPS
+        if {"silver", "r14"} & set(steps):
+            marker = LAKE / "silver" / "_rules.json"
+            expected = {"version": "v1.3", "sha256": hashlib.sha256(DEFAULT_RULES.read_bytes()).hexdigest()}
+            if not marker.exists() or json.loads(marker.read_text()) != expected:
+                raise ValueError("Incremental v1.3 requires a v1.3 baseline. Do not mix Silver versions.")
         if self.trial:   # Silver can only be reconciled, and served, once every planned month is rebuilt
             steps = [s for s in steps if s not in ("silver_check", "mongo", "dashboard")]
         for step in STEPS:

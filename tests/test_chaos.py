@@ -1,5 +1,5 @@
 """Fault injection (src/chaos/faults.py): mutations, deterministic selection, and which Silver rules
-catch which fault. A strict xfail marks a known gap: it starts failing once a rule closes it."""
+catch which fault."""
 
 from datetime import datetime, timedelta, timezone
 
@@ -113,7 +113,7 @@ EXPECTED_ROW_CATCHES = [f.name for f in FAULTS
 
 @pytest.fixture(scope="module")
 def silver_on_faults(spark, silver_rules):
-    rows = [row(sensor=str(i), want=n) for i, n in enumerate(EXPECTED_ROW_CATCHES + ["bad_number"])]
+    rows = [row(sensor=str(i), want=n) for i, n in enumerate(EXPECTED_ROW_CATCHES)]
     dim = spark.createDataFrame([("10", 21.0, 105.8, "fixed")],
                                 "location_id string, lat_ref double, lon_ref double, location_kind string")
     measured, quarantine = apply_rules(with_faults(spark, rows), silver_rules, dim, "2026-11-12T00:00:00Z")
@@ -138,8 +138,6 @@ def test_silver_rules_catch_row_faults(silver_on_faults, name):
         assert expected in flags[name][0]
 
 
-@pytest.mark.xfail(strict=True, reason="gap: no rule flags an unparseable value; the row stays valid with a "
-                                       "null value (docs/fault-injection.md, R15)")
 def test_unparseable_value_is_flagged(silver_on_faults):
     flags, _ = silver_on_faults
-    assert flags["bad_number"][1] != "valid"
+    assert flags["bad_number"][1] == "invalid"

@@ -100,7 +100,7 @@ def main():
     p.add_argument("--run-id", default="source_adapters_01")
     args = p.parse_args()
     src = load_gold_rules(args.rules)["sources"]
-    silver_rules = yaml.safe_load((ROOT / "config" / "silver_rules_v1.yaml").read_text(encoding="utf-8"))
+    silver_rules = yaml.safe_load((ROOT / "config" / "silver_rules_v1_3.yaml").read_text(encoding="utf-8"))
     mw = {str(k): float(v) for k, v in silver_rules["molecular_weight"].items()}
     molar_volume = float(silver_rules["molar_volume_l"])
 

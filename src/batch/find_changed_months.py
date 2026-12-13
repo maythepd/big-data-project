@@ -16,7 +16,7 @@ Only months that exist in the input layer are planned. The stream does not feed 
 built are reported, not planned.
 
     Input : reports/<archive run>/changes.csv (list_archive_changes.py), stream_copy/,
-            config/silver_rules_v1.yaml + gold_rules_v1.yaml (context windows),
+            config/silver_rules_v1_3.yaml + gold_rules_v1.yaml (context windows),
             _versions/*.jsonl and reports/*/done/ (current versions, build times)
     Output: reports/<run>/plan.json, reports/<run>/stream_lateness.json
 
@@ -170,7 +170,7 @@ def main():
     p.add_argument("--run-id", required=True)
     p.add_argument("--archive-changes", required=True, help="changes.csv of a list_archive_changes run")
     p.add_argument("--stream", default=str(LAKE / "stream_copy"))
-    p.add_argument("--silver-rules", default=str(ROOT / "config" / "silver_rules_v1.yaml"))
+    p.add_argument("--silver-rules", default=str(ROOT / "config" / "silver_rules_v1_3.yaml"))
     p.add_argument("--gold-rules", default=str(ROOT / "config" / "gold_rules_v1.yaml"))
     args = p.parse_args()
 

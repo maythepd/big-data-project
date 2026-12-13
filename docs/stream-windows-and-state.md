@@ -80,7 +80,7 @@ One replay topic was read three times, with a different watermark each time.
 ## R14 with state: `applyInPandasWithState`
 
 - **The functions.** `src/streaming/stateful_flags.py` holds the per-sensor state. It applies the
-  batch thresholds from `config/silver_rules_v1.yaml` to readings as they arrive.
+  batch thresholds from `config/silver_rules_v1_3.yaml` to readings as they arrive.
 - **Flatline.**
   - The state keeps the current run of equal values: its value, start, last reading and count.
   - When the run passes the batch thresholds (24 h and 6 readings, 6 h for negative values), the

@@ -7,9 +7,9 @@ station.
 ## Summary
 
 - **CI.** `.github/workflows/tests.yml` runs `pytest` on every push and on pull requests to `main`
-  (Ubuntu, Python 3.11, Java 17). Locally the suite has 66 passing tests and 1 expected failure
+  (Ubuntu, Python 3.11, Java 17). The original local run had 66 passing tests and 1 expected failure
   (a known gap marked `xfail(strict=True)`) in about 2 minutes, plus the tests added on this
-  branch.
+  branch. Silver v1.3 now requires the malformed-number regression to pass.
 - **One missing dependency found.** `tests/test_autoscale.py` (branch `feat/forecast-autoscale`)
   reaches `import jsonschema`, which was only installed in `docker/producer/Dockerfile`. It is now
   in `requirements-dev.txt` (same version, 4.23.0), so CI will not break when that branch is merged.

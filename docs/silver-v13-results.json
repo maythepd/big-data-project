@@ -1,0 +1,254 @@
+{
+  "snapshot": "2026-11",
+  "scope": "Isolated replay on two station-months. No live writes.",
+  "contract": {
+    "version": "v1.3",
+    "sha256": "f5ad902a23d9f8131ff8dc7163d4bb91006975a96253a839993b47eceead769a"
+  },
+  "published_duplicate_scan": {
+    "files": 528,
+    "rows": 3225456640,
+    "duplicate_keys": 798737771,
+    "candidates": 1597969700,
+    "affected_months": 152,
+    "largest_months": [
+      [
+        "year=2019/month=8",
+        18121619
+      ],
+      [
+        "year=2019/month=7",
+        16887640
+      ],
+      [
+        "year=2019/month=5",
+        16312012
+      ],
+      [
+        "year=2019/month=10",
+        16286303
+      ],
+      [
+        "year=2019/month=4",
+        16130612
+      ]
+    ]
+  },
+  "silver_checks": {
+    "reconciliation": {
+      "jobs": 2,
+      "compact_rows": 42171,
+      "rows_in": 42171,
+      "silver": 41220,
+      "quarantine": 0,
+      "dedup_removed": 951,
+      "silver_rows_on_disk": 41220,
+      "quarantine_rows_on_disk": 0,
+      "ok": true
+    },
+    "conflicts": {
+      "candidates": 971,
+      "expected": 971,
+      "ok": true
+    },
+    "key_unique": {
+      "files": 2,
+      "duplicate_keys": 0,
+      "nullts_sensor_overlap": 0,
+      "ok": true
+    },
+    "valid_rows": {
+      "problems": [],
+      "ok": true
+    }
+  },
+  "quality_counts": {
+    "duplicate_conflict": 20,
+    "value_missing": 0,
+    "value_not_numeric": 0,
+    "value_nonfinite": 0
+  },
+  "gold_checks": {
+    "2013-05": {
+      "rows": 0,
+      "keys": 0,
+      "outside_month": 0,
+      "mean_outside_min_max": 0,
+      "null_mean": 0,
+      "nonfinite_mean": 0,
+      "n_readings": 0,
+      "source_rows": 0,
+      "rows_without_coords": 0,
+      "locations_without_coords": 0,
+      "vn_rows": 0,
+      "vn_locations": 0,
+      "rows_with_twins": 0,
+      "parameters_with_several_units": 0,
+      "silver_usable_rows": 0,
+      "fails": []
+    },
+    "2026-10": {
+      "rows": 3490,
+      "keys": 3490,
+      "outside_month": 0,
+      "mean_outside_min_max": 0,
+      "null_mean": 0,
+      "nonfinite_mean": 0,
+      "n_readings": 41200,
+      "source_rows": 6,
+      "rows_without_coords": 0,
+      "locations_without_coords": 0,
+      "vn_rows": 3490,
+      "vn_locations": 1,
+      "rows_with_twins": 0,
+      "parameters_with_several_units": 0,
+      "silver_usable_rows": 41200,
+      "fails": []
+    }
+  },
+  "injected_nan_expected_failure": [
+    "mean_outside_min_max",
+    "nonfinite_mean"
+  ],
+  "comparison": {
+    "boston": {
+      "raw_candidates_matched": 971,
+      "invalid_keys": 20,
+      "hourly_before": 20,
+      "hourly_after": 0
+    },
+    "hanoi": {
+      "silver/measurements": {
+        "matched": 41200
+      },
+      "gold/station_hourly": {
+        "matched": 3490,
+        "origins": {
+          "batch": 3484,
+          "openweather": 6
+        }
+      },
+      "gold/station_hourly_aqi": {
+        "matched": 698
+      },
+      "gold/station_daily": {
+        "matched": 155
+      },
+      "gold/station_daily_aqi": {
+        "matched": 31
+      }
+    },
+    "bson_roundtrip": {
+      "station_hourly": 3490,
+      "station_aqi_hourly": 698,
+      "station_daily": 155,
+      "station_daily_aqi": 31
+    },
+    "dashboard": {
+      "stages": 4,
+      "months": 2,
+      "status_groups": 6
+    }
+  },
+  "pm25": {
+    "station": 4946812,
+    "month": "2026-10",
+    "observations": 8286,
+    "hours": 698,
+    "max_hourly_error": 4.5454545727352524e-07,
+    "checked_nowcast_slots": 687,
+    "nowcasts": 685,
+    "max_nowcast_error": 2.842170943040401e-14,
+    "checked_days": 30,
+    "valid_days": 28,
+    "sample_utc": "2026-10-01T11:00:00Z",
+    "sample": {
+      "location_id": 4946812,
+      "pm25_1h": 12.941667,
+      "pm25_nowcast": 19.073263033455433,
+      "aqi_vn_pm25": 38.0,
+      "aqi_us_pm25": 69.0,
+      "aqi_vn": 39.0,
+      "aqi_us": 69,
+      "aqi_vn_main": "pm10",
+      "aqi_us_main": "pm25"
+    }
+  },
+  "spark_replay": {
+    "spark": "3.5.5",
+    "historical": {
+      "sensor": 391022,
+      "input": 971,
+      "keys": 20,
+      "changed": 0,
+      "excluded_keys": 20,
+      "day": "2013-05-01",
+      "readings": 56,
+      "positions": 56,
+      "retained_value": null,
+      "old_published": 0.320647415
+    },
+    "input": 48,
+    "retained": 45,
+    "quarantine": 1,
+    "removed": 2,
+    "unparseable": {
+      "raw": "12,5",
+      "status": "invalid",
+      "value": null,
+      "reached_gold": false
+    },
+    "conflict": [
+      null,
+      null
+    ],
+    "preferred": 17.0,
+    "converted": 30.0,
+    "held_excluded": 25,
+    "pooled": {
+      "2": 20.0,
+      "1": 21.53846153846154
+    },
+    "station": {
+      "1": 30.0,
+      "2": 25.0
+    },
+    "local_dates": [
+      "2026-10-01",
+      "2026-10-01",
+      "2026-10-02"
+    ],
+    "gap": {
+      "sec": 1790852400,
+      "pm25_nowcast": 11.00390752197981,
+      "pm25_24h": null,
+      "aqi_vn_pm25": 22,
+      "aqi_us_pm25": 55
+    }
+  },
+  "spark_optimization": {
+    "same_silver_output_rows": {
+      "measurements": 41220,
+      "conflicts": 971,
+      "quarantine": 0
+    },
+    "before": {
+      "tasks": 118,
+      "read_bytes": 662865,
+      "write_bytes": 662865,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "failed": 0,
+      "stages": 56
+    },
+    "after": {
+      "tasks": 80,
+      "read_bytes": 126378,
+      "write_bytes": 126378,
+      "memory_spill": 0,
+      "disk_spill": 0,
+      "failed": 0,
+      "stages": 37
+    }
+  }
+}

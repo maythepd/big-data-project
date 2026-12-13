@@ -1,0 +1,924 @@
+{
+  "_null_ts": {
+    "location_id_malformed": 32513,
+    "location_id_null": 0,
+    "rows": 1091225,
+    "sensors_id_malformed": 32513,
+    "sensors_id_null": 0
+  },
+  "year=2006/month=11": {
+    "location_id_null": 0,
+    "rows": 176,
+    "sensors_id_null": 0
+  },
+  "year=2006/month=12": {
+    "location_id_null": 0,
+    "rows": 272,
+    "sensors_id_null": 0
+  },
+  "year=2007/month=1": {
+    "location_id_null": 0,
+    "rows": 180,
+    "sensors_id_null": 0
+  },
+  "year=2007/month=10": {
+    "location_id_null": 0,
+    "rows": 76,
+    "sensors_id_null": 0
+  },
+  "year=2007/month=11": {
+    "location_id_null": 0,
+    "rows": 80,
+    "sensors_id_null": 0
+  },
+  "year=2007/month=12": {
+    "location_id_null": 0,
+    "rows": 82,
+    "sensors_id_null": 0
+  },
+  "year=2007/month=2": {
+    "location_id_null": 0,
+    "rows": 220,
+    "sensors_id_null": 0
+  },
+  "year=2007/month=3": {
+    "location_id_null": 0,
+    "rows": 320,
+    "sensors_id_null": 0
+  },
+  "year=2007/month=4": {
+    "location_id_null": 0,
+    "rows": 166,
+    "sensors_id_null": 0
+  },
+  "year=2007/month=5": {
+    "location_id_null": 0,
+    "rows": 116,
+    "sensors_id_null": 0
+  },
+  "year=2007/month=6": {
+    "location_id_null": 0,
+    "rows": 114,
+    "sensors_id_null": 0
+  },
+  "year=2007/month=7": {
+    "location_id_null": 0,
+    "rows": 226,
+    "sensors_id_null": 0
+  },
+  "year=2007/month=8": {
+    "location_id_null": 0,
+    "rows": 300,
+    "sensors_id_null": 0
+  },
+  "year=2007/month=9": {
+    "location_id_null": 0,
+    "rows": 72,
+    "sensors_id_null": 0
+  },
+  "year=2008/month=1": {
+    "location_id_null": 0,
+    "rows": 74,
+    "sensors_id_null": 0
+  },
+  "year=2008/month=2": {
+    "location_id_null": 0,
+    "rows": 90,
+    "sensors_id_null": 0
+  },
+  "year=2008/month=3": {
+    "location_id_null": 0,
+    "rows": 84,
+    "sensors_id_null": 0
+  },
+  "year=2008/month=4": {
+    "location_id_null": 0,
+    "rows": 72,
+    "sensors_id_null": 0
+  },
+  "year=2008/month=5": {
+    "location_id_null": 0,
+    "rows": 92,
+    "sensors_id_null": 0
+  },
+  "year=2008/month=6": {
+    "location_id_null": 0,
+    "rows": 92,
+    "sensors_id_null": 0
+  },
+  "year=2008/month=7": {
+    "location_id_null": 0,
+    "rows": 92,
+    "sensors_id_null": 0
+  },
+  "year=2008/month=8": {
+    "location_id_null": 0,
+    "rows": 44,
+    "sensors_id_null": 0
+  },
+  "year=2013/month=11": {
+    "location_id_null": 0,
+    "rows": 113,
+    "sensors_id_null": 0
+  },
+  "year=2013/month=12": {
+    "location_id_null": 0,
+    "rows": 1814,
+    "sensors_id_null": 0
+  },
+  "year=2013/month=3": {
+    "location_id_null": 0,
+    "rows": 399,
+    "sensors_id_null": 0
+  },
+  "year=2013/month=4": {
+    "location_id_null": 0,
+    "rows": 349,
+    "sensors_id_null": 0
+  },
+  "year=2013/month=5": {
+    "location_id_null": 0,
+    "rows": 971,
+    "sensors_id_null": 0
+  },
+  "year=2013/month=6": {
+    "location_id_null": 0,
+    "rows": 935,
+    "sensors_id_null": 0
+  },
+  "year=2014/month=1": {
+    "location_id_null": 0,
+    "rows": 2256,
+    "sensors_id_null": 0
+  },
+  "year=2014/month=10": {
+    "location_id_null": 0,
+    "rows": 1306,
+    "sensors_id_null": 0
+  },
+  "year=2014/month=11": {
+    "location_id_null": 0,
+    "rows": 1872,
+    "sensors_id_null": 0
+  },
+  "year=2014/month=12": {
+    "location_id_null": 0,
+    "rows": 2549,
+    "sensors_id_null": 0
+  },
+  "year=2014/month=2": {
+    "location_id_null": 0,
+    "rows": 2584,
+    "sensors_id_null": 0
+  },
+  "year=2014/month=3": {
+    "location_id_null": 0,
+    "rows": 2832,
+    "sensors_id_null": 0
+  },
+  "year=2014/month=4": {
+    "location_id_null": 0,
+    "rows": 4338,
+    "sensors_id_null": 0
+  },
+  "year=2014/month=5": {
+    "location_id_null": 0,
+    "rows": 1722,
+    "sensors_id_null": 0
+  },
+  "year=2014/month=6": {
+    "location_id_null": 0,
+    "rows": 2618,
+    "sensors_id_null": 0
+  },
+  "year=2014/month=7": {
+    "location_id_null": 0,
+    "rows": 2754,
+    "sensors_id_null": 0
+  },
+  "year=2014/month=8": {
+    "location_id_null": 0,
+    "rows": 2972,
+    "sensors_id_null": 0
+  },
+  "year=2014/month=9": {
+    "location_id_null": 0,
+    "rows": 2490,
+    "sensors_id_null": 0
+  },
+  "year=2015/month=1": {
+    "location_id_null": 0,
+    "rows": 1366,
+    "sensors_id_null": 0
+  },
+  "year=2015/month=10": {
+    "location_id_null": 0,
+    "rows": 19337,
+    "sensors_id_null": 0
+  },
+  "year=2015/month=11": {
+    "location_id_null": 0,
+    "rows": 26,
+    "sensors_id_null": 0
+  },
+  "year=2015/month=12": {
+    "location_id_null": 0,
+    "rows": 64,
+    "sensors_id_null": 0
+  },
+  "year=2015/month=2": {
+    "location_id_null": 0,
+    "rows": 1940,
+    "sensors_id_null": 0
+  },
+  "year=2015/month=3": {
+    "location_id_null": 0,
+    "rows": 3044,
+    "sensors_id_null": 0
+  },
+  "year=2015/month=4": {
+    "location_id_null": 0,
+    "rows": 3428,
+    "sensors_id_null": 0
+  },
+  "year=2015/month=5": {
+    "location_id_null": 0,
+    "rows": 3590,
+    "sensors_id_null": 0
+  },
+  "year=2015/month=6": {
+    "location_id_null": 0,
+    "rows": 5366,
+    "sensors_id_null": 0
+  },
+  "year=2015/month=7": {
+    "location_id_null": 0,
+    "rows": 28044,
+    "sensors_id_null": 0
+  },
+  "year=2015/month=8": {
+    "location_id_null": 0,
+    "rows": 63316,
+    "sensors_id_null": 0
+  },
+  "year=2015/month=9": {
+    "location_id_null": 0,
+    "rows": 305676,
+    "sensors_id_null": 0
+  },
+  "year=2016/month=1": {
+    "location_id_null": 0,
+    "rows": 77788,
+    "sensors_id_null": 0
+  },
+  "year=2016/month=10": {
+    "location_id_null": 0,
+    "rows": 5657284,
+    "sensors_id_null": 0
+  },
+  "year=2016/month=11": {
+    "location_id_null": 0,
+    "rows": 6272206,
+    "sensors_id_null": 0
+  },
+  "year=2016/month=12": {
+    "location_id_null": 0,
+    "rows": 7244913,
+    "sensors_id_null": 0
+  },
+  "year=2016/month=2": {
+    "location_id_null": 0,
+    "rows": 1270098,
+    "sensors_id_null": 0
+  },
+  "year=2016/month=3": {
+    "location_id_null": 0,
+    "rows": 3524959,
+    "sensors_id_null": 0
+  },
+  "year=2016/month=4": {
+    "location_id_null": 0,
+    "rows": 5018971,
+    "sensors_id_null": 0
+  },
+  "year=2016/month=5": {
+    "location_id_null": 0,
+    "rows": 5558136,
+    "sensors_id_null": 0
+  },
+  "year=2016/month=6": {
+    "location_id_null": 0,
+    "rows": 5279736,
+    "sensors_id_null": 0
+  },
+  "year=2016/month=7": {
+    "location_id_null": 0,
+    "rows": 5380840,
+    "sensors_id_null": 0
+  },
+  "year=2016/month=8": {
+    "location_id_null": 0,
+    "rows": 5426697,
+    "sensors_id_null": 0
+  },
+  "year=2016/month=9": {
+    "location_id_null": 0,
+    "rows": 5603559,
+    "sensors_id_null": 0
+  },
+  "year=2017/month=1": {
+    "location_id_null": 0,
+    "rows": 6284317,
+    "sensors_id_null": 0
+  },
+  "year=2017/month=10": {
+    "location_id_null": 0,
+    "rows": 21026227,
+    "sensors_id_null": 0
+  },
+  "year=2017/month=11": {
+    "location_id_null": 0,
+    "rows": 21393481,
+    "sensors_id_null": 0
+  },
+  "year=2017/month=12": {
+    "location_id_null": 0,
+    "rows": 19380427,
+    "sensors_id_null": 0
+  },
+  "year=2017/month=2": {
+    "location_id_null": 0,
+    "rows": 8126782,
+    "sensors_id_null": 0
+  },
+  "year=2017/month=3": {
+    "location_id_null": 0,
+    "rows": 12593244,
+    "sensors_id_null": 0
+  },
+  "year=2017/month=4": {
+    "location_id_null": 0,
+    "rows": 12560291,
+    "sensors_id_null": 0
+  },
+  "year=2017/month=5": {
+    "location_id_null": 0,
+    "rows": 10417310,
+    "sensors_id_null": 0
+  },
+  "year=2017/month=6": {
+    "location_id_null": 0,
+    "rows": 13375210,
+    "sensors_id_null": 0
+  },
+  "year=2017/month=7": {
+    "location_id_null": 0,
+    "rows": 14204917,
+    "sensors_id_null": 0
+  },
+  "year=2017/month=8": {
+    "location_id_null": 0,
+    "rows": 13666147,
+    "sensors_id_null": 0
+  },
+  "year=2017/month=9": {
+    "location_id_null": 0,
+    "rows": 18672960,
+    "sensors_id_null": 0
+  },
+  "year=2018/month=1": {
+    "location_id_null": 0,
+    "rows": 19185712,
+    "sensors_id_null": 0
+  },
+  "year=2018/month=10": {
+    "location_id_null": 0,
+    "rows": 20826080,
+    "sensors_id_null": 0
+  },
+  "year=2018/month=11": {
+    "location_id_null": 0,
+    "rows": 27566109,
+    "sensors_id_null": 0
+  },
+  "year=2018/month=12": {
+    "location_id_null": 0,
+    "rows": 21846699,
+    "sensors_id_null": 0
+  },
+  "year=2018/month=2": {
+    "location_id_null": 0,
+    "rows": 20550473,
+    "sensors_id_null": 0
+  },
+  "year=2018/month=3": {
+    "location_id_null": 0,
+    "rows": 25763538,
+    "sensors_id_null": 0
+  },
+  "year=2018/month=4": {
+    "location_id_null": 0,
+    "rows": 11788149,
+    "sensors_id_null": 0
+  },
+  "year=2018/month=5": {
+    "location_id_null": 0,
+    "rows": 12897541,
+    "sensors_id_null": 0
+  },
+  "year=2018/month=6": {
+    "location_id_null": 0,
+    "rows": 16209254,
+    "sensors_id_null": 0
+  },
+  "year=2018/month=7": {
+    "location_id_null": 0,
+    "rows": 16414457,
+    "sensors_id_null": 0
+  },
+  "year=2018/month=8": {
+    "location_id_null": 0,
+    "rows": 16646974,
+    "sensors_id_null": 0
+  },
+  "year=2018/month=9": {
+    "location_id_null": 0,
+    "rows": 18751742,
+    "sensors_id_null": 0
+  },
+  "year=2019/month=1": {
+    "location_id_null": 0,
+    "rows": 28565322,
+    "sensors_id_null": 0
+  },
+  "year=2019/month=10": {
+    "location_id_null": 0,
+    "rows": 34014256,
+    "sensors_id_null": 0
+  },
+  "year=2019/month=11": {
+    "location_id_null": 0,
+    "rows": 29007415,
+    "sensors_id_null": 0
+  },
+  "year=2019/month=12": {
+    "location_id_null": 0,
+    "rows": 30907881,
+    "sensors_id_null": 0
+  },
+  "year=2019/month=2": {
+    "location_id_null": 0,
+    "rows": 26657167,
+    "sensors_id_null": 0
+  },
+  "year=2019/month=3": {
+    "location_id_null": 0,
+    "rows": 32748150,
+    "sensors_id_null": 0
+  },
+  "year=2019/month=4": {
+    "location_id_null": 0,
+    "rows": 32912245,
+    "sensors_id_null": 0
+  },
+  "year=2019/month=5": {
+    "location_id_null": 0,
+    "rows": 33167598,
+    "sensors_id_null": 0
+  },
+  "year=2019/month=6": {
+    "location_id_null": 0,
+    "rows": 31680624,
+    "sensors_id_null": 0
+  },
+  "year=2019/month=7": {
+    "location_id_null": 0,
+    "rows": 34925431,
+    "sensors_id_null": 0
+  },
+  "year=2019/month=8": {
+    "location_id_null": 0,
+    "rows": 37562511,
+    "sensors_id_null": 0
+  },
+  "year=2019/month=9": {
+    "location_id_null": 0,
+    "rows": 33231022,
+    "sensors_id_null": 0
+  },
+  "year=2020/month=1": {
+    "location_id_null": 0,
+    "rows": 30466084,
+    "sensors_id_null": 0
+  },
+  "year=2020/month=10": {
+    "location_id_null": 0,
+    "rows": 26063949,
+    "sensors_id_null": 0
+  },
+  "year=2020/month=11": {
+    "location_id_null": 0,
+    "rows": 26044952,
+    "sensors_id_null": 0
+  },
+  "year=2020/month=12": {
+    "location_id_null": 0,
+    "rows": 23505917,
+    "sensors_id_null": 0
+  },
+  "year=2020/month=2": {
+    "location_id_null": 0,
+    "rows": 28961925,
+    "sensors_id_null": 0
+  },
+  "year=2020/month=3": {
+    "location_id_null": 0,
+    "rows": 30639603,
+    "sensors_id_null": 0
+  },
+  "year=2020/month=4": {
+    "location_id_null": 0,
+    "rows": 27242506,
+    "sensors_id_null": 0
+  },
+  "year=2020/month=5": {
+    "location_id_null": 0,
+    "rows": 23750972,
+    "sensors_id_null": 0
+  },
+  "year=2020/month=6": {
+    "location_id_null": 0,
+    "rows": 23148318,
+    "sensors_id_null": 0
+  },
+  "year=2020/month=7": {
+    "location_id_null": 0,
+    "rows": 25564098,
+    "sensors_id_null": 0
+  },
+  "year=2020/month=8": {
+    "location_id_null": 0,
+    "rows": 24724601,
+    "sensors_id_null": 0
+  },
+  "year=2020/month=9": {
+    "location_id_null": 0,
+    "rows": 26327089,
+    "sensors_id_null": 0
+  },
+  "year=2021/month=1": {
+    "location_id_null": 0,
+    "rows": 26586189,
+    "sensors_id_null": 0
+  },
+  "year=2021/month=10": {
+    "location_id_null": 0,
+    "rows": 18603520,
+    "sensors_id_null": 0
+  },
+  "year=2021/month=11": {
+    "location_id_null": 0,
+    "rows": 19220663,
+    "sensors_id_null": 0
+  },
+  "year=2021/month=12": {
+    "location_id_null": 0,
+    "rows": 17882383,
+    "sensors_id_null": 0
+  },
+  "year=2021/month=2": {
+    "location_id_null": 0,
+    "rows": 20077427,
+    "sensors_id_null": 0
+  },
+  "year=2021/month=3": {
+    "location_id_null": 0,
+    "rows": 23278453,
+    "sensors_id_null": 0
+  },
+  "year=2021/month=4": {
+    "location_id_null": 0,
+    "rows": 17805381,
+    "sensors_id_null": 0
+  },
+  "year=2021/month=5": {
+    "location_id_null": 0,
+    "rows": 17608592,
+    "sensors_id_null": 0
+  },
+  "year=2021/month=6": {
+    "location_id_null": 0,
+    "rows": 22253677,
+    "sensors_id_null": 0
+  },
+  "year=2021/month=7": {
+    "location_id_null": 0,
+    "rows": 18364933,
+    "sensors_id_null": 0
+  },
+  "year=2021/month=8": {
+    "location_id_null": 0,
+    "rows": 14726710,
+    "sensors_id_null": 0
+  },
+  "year=2021/month=9": {
+    "location_id_null": 0,
+    "rows": 17889095,
+    "sensors_id_null": 0
+  },
+  "year=2022/month=1": {
+    "location_id_null": 0,
+    "rows": 16145995,
+    "sensors_id_null": 0
+  },
+  "year=2022/month=10": {
+    "location_id_null": 0,
+    "rows": 26468751,
+    "sensors_id_null": 0
+  },
+  "year=2022/month=11": {
+    "location_id_null": 0,
+    "rows": 29677197,
+    "sensors_id_null": 0
+  },
+  "year=2022/month=12": {
+    "location_id_null": 0,
+    "rows": 36587675,
+    "sensors_id_null": 0
+  },
+  "year=2022/month=2": {
+    "location_id_null": 0,
+    "rows": 15705447,
+    "sensors_id_null": 0
+  },
+  "year=2022/month=3": {
+    "location_id_null": 0,
+    "rows": 24001914,
+    "sensors_id_null": 0
+  },
+  "year=2022/month=4": {
+    "location_id_null": 0,
+    "rows": 35776406,
+    "sensors_id_null": 0
+  },
+  "year=2022/month=5": {
+    "location_id_null": 0,
+    "rows": 40875900,
+    "sensors_id_null": 0
+  },
+  "year=2022/month=6": {
+    "location_id_null": 0,
+    "rows": 18161455,
+    "sensors_id_null": 0
+  },
+  "year=2022/month=7": {
+    "location_id_null": 0,
+    "rows": 17862929,
+    "sensors_id_null": 0
+  },
+  "year=2022/month=8": {
+    "location_id_null": 0,
+    "rows": 12655665,
+    "sensors_id_null": 0
+  },
+  "year=2022/month=9": {
+    "location_id_null": 0,
+    "rows": 16757750,
+    "sensors_id_null": 0
+  },
+  "year=2023/month=1": {
+    "location_id_null": 0,
+    "rows": 25041865,
+    "sensors_id_null": 0
+  },
+  "year=2023/month=10": {
+    "location_id_null": 0,
+    "rows": 304883749,
+    "sensors_id_null": 0
+  },
+  "year=2023/month=11": {
+    "location_id_null": 0,
+    "rows": 33074123,
+    "sensors_id_null": 0
+  },
+  "year=2023/month=12": {
+    "location_id_null": 0,
+    "rows": 32981624,
+    "sensors_id_null": 0
+  },
+  "year=2023/month=2": {
+    "location_id_null": 0,
+    "rows": 10703282,
+    "sensors_id_null": 0
+  },
+  "year=2023/month=3": {
+    "location_id_null": 0,
+    "rows": 20433036,
+    "sensors_id_null": 0
+  },
+  "year=2023/month=4": {
+    "location_id_null": 0,
+    "rows": 21760905,
+    "sensors_id_null": 0
+  },
+  "year=2023/month=5": {
+    "location_id_null": 0,
+    "rows": 16075508,
+    "sensors_id_null": 0
+  },
+  "year=2023/month=6": {
+    "location_id_null": 0,
+    "rows": 23732875,
+    "sensors_id_null": 0
+  },
+  "year=2023/month=7": {
+    "location_id_null": 0,
+    "rows": 26909920,
+    "sensors_id_null": 0
+  },
+  "year=2023/month=8": {
+    "location_id_null": 0,
+    "rows": 30346979,
+    "sensors_id_null": 0
+  },
+  "year=2023/month=9": {
+    "location_id_null": 0,
+    "rows": 31163042,
+    "sensors_id_null": 0
+  },
+  "year=2024/month=1": {
+    "location_id_null": 0,
+    "rows": 34751733,
+    "sensors_id_null": 0
+  },
+  "year=2024/month=10": {
+    "location_id_null": 0,
+    "rows": 38949477,
+    "sensors_id_null": 0
+  },
+  "year=2024/month=11": {
+    "location_id_null": 0,
+    "rows": 39724653,
+    "sensors_id_null": 0
+  },
+  "year=2024/month=12": {
+    "location_id_null": 0,
+    "rows": 42124762,
+    "sensors_id_null": 0
+  },
+  "year=2024/month=2": {
+    "location_id_null": 0,
+    "rows": 33295703,
+    "sensors_id_null": 0
+  },
+  "year=2024/month=3": {
+    "location_id_null": 0,
+    "rows": 155030961,
+    "sensors_id_null": 0
+  },
+  "year=2024/month=4": {
+    "location_id_null": 0,
+    "rows": 38145331,
+    "sensors_id_null": 0
+  },
+  "year=2024/month=5": {
+    "location_id_null": 0,
+    "rows": 37506292,
+    "sensors_id_null": 0
+  },
+  "year=2024/month=6": {
+    "location_id_null": 0,
+    "rows": 36914836,
+    "sensors_id_null": 0
+  },
+  "year=2024/month=7": {
+    "location_id_null": 0,
+    "rows": 38733886,
+    "sensors_id_null": 0
+  },
+  "year=2024/month=8": {
+    "location_id_null": 0,
+    "rows": 36299040,
+    "sensors_id_null": 0
+  },
+  "year=2024/month=9": {
+    "location_id_null": 0,
+    "rows": 33922200,
+    "sensors_id_null": 0
+  },
+  "year=2025/month=1": {
+    "location_id_null": 0,
+    "rows": 33085670,
+    "sensors_id_null": 0
+  },
+  "year=2025/month=10": {
+    "location_id_null": 0,
+    "rows": 53835209,
+    "sensors_id_null": 0
+  },
+  "year=2025/month=11": {
+    "location_id_null": 0,
+    "rows": 52016738,
+    "sensors_id_null": 0
+  },
+  "year=2025/month=12": {
+    "location_id_null": 0,
+    "rows": 55259646,
+    "sensors_id_null": 0
+  },
+  "year=2025/month=2": {
+    "location_id_null": 0,
+    "rows": 32427342,
+    "sensors_id_null": 0
+  },
+  "year=2025/month=3": {
+    "location_id_null": 0,
+    "rows": 49984786,
+    "sensors_id_null": 0
+  },
+  "year=2025/month=4": {
+    "location_id_null": 0,
+    "rows": 45475915,
+    "sensors_id_null": 0
+  },
+  "year=2025/month=5": {
+    "location_id_null": 0,
+    "rows": 47726861,
+    "sensors_id_null": 0
+  },
+  "year=2025/month=6": {
+    "location_id_null": 0,
+    "rows": 45963216,
+    "sensors_id_null": 0
+  },
+  "year=2025/month=7": {
+    "location_id_null": 0,
+    "rows": 49971943,
+    "sensors_id_null": 0
+  },
+  "year=2025/month=8": {
+    "location_id_null": 0,
+    "rows": 50584054,
+    "sensors_id_null": 0
+  },
+  "year=2025/month=9": {
+    "location_id_null": 0,
+    "rows": 49773685,
+    "sensors_id_null": 0
+  },
+  "year=2026/month=1": {
+    "location_id_null": 0,
+    "rows": 51519320,
+    "sensors_id_null": 0
+  },
+  "year=2026/month=10": {
+    "location_id_null": 0,
+    "rows": 62491793,
+    "sensors_id_null": 0
+  },
+  "year=2026/month=11": {
+    "location_id_null": 0,
+    "rows": 52603564,
+    "sensors_id_null": 0
+  },
+  "year=2026/month=2": {
+    "location_id_null": 0,
+    "rows": 49659759,
+    "sensors_id_null": 0
+  },
+  "year=2026/month=3": {
+    "location_id_null": 0,
+    "rows": 58249084,
+    "sensors_id_null": 0
+  },
+  "year=2026/month=4": {
+    "location_id_null": 0,
+    "rows": 55955607,
+    "sensors_id_null": 0
+  },
+  "year=2026/month=5": {
+    "location_id_null": 0,
+    "rows": 58202492,
+    "sensors_id_null": 0
+  },
+  "year=2026/month=6": {
+    "location_id_null": 0,
+    "rows": 53967112,
+    "sensors_id_null": 0
+  },
+  "year=2026/month=7": {
+    "location_id_null": 0,
+    "rows": 60041045,
+    "sensors_id_null": 0
+  },
+  "year=2026/month=8": {
+    "location_id_null": 0,
+    "rows": 61566567,
+    "sensors_id_null": 0
+  },
+  "year=2026/month=9": {
+    "location_id_null": 0,
+    "rows": 67065147,
+    "sensors_id_null": 0
+  }
+}

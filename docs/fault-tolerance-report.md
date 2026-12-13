@@ -75,7 +75,7 @@ month. Per fault: share of injected rows caught.
 | Missed (rule proposed, not built) | decimal comma `12,5`, local time sent as UTC, two different values for one sensor and time, unit ÷1000, calibration drift |
 
 1,909 of 32,852,170 clean rows (0.006%) changed status against the control run. Details and the
-proposed rules R15–R20: [fault-injection.md](fault-injection.md).
+R15 and proposed rules R16–R20: [fault-injection.md](fault-injection.md).
 
 ### Failures during streaming
 
@@ -249,4 +249,4 @@ that limit.
 - Run the throughput steps above 2,000 msg/s and the backlog catch-up, with and without
   `maxOffsetsPerTrigger`, and the 1 GB streaming consumer.
 - Rerun the full-month Delta step of the reprocessing experiment with the new per-flag gate.
-- Build rules R15–R20 for the missed data faults.
+- Evaluate proposed rules R16–R20 for the missed data faults.

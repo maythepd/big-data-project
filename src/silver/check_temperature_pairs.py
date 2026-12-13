@@ -2,7 +2,7 @@
 
 Each reading is compared with nearby long-running reference stations; pairs with no
 neighbour fall back on the c channel's median. Output: reports/<run>/pair_decisions.parquet.
-Thresholds: config/silver_rules_v1.yaml unit_relabel.temperature_pair_*. pandas + pyarrow.
+Thresholds: config/silver_rules_v1_3.yaml unit_relabel.temperature_pair_*. pandas + pyarrow.
 """
 
 import argparse

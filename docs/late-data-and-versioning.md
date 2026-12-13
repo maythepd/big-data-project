@@ -76,6 +76,12 @@ Without this, a single late file dated 2026-10-01 would drag September into the 
   holds the newest copy, avoids the tie without changing any Silver rule.
 - Files from the recovered HDFS blocks are not touched.
 
+Silver v1.3 requires an existing v1.3 baseline for incremental Silver and R14 jobs.
+Snapshots include the conflict evidence under `silver/conflicts/job=YYYY-MM`.
+Replay from a separate lake for migration and keep the measurements, evidence, quarantine
+and dependent Gold versions together. A tied source block with differing usable readings
+now produces an invalid key. See the [pilot](transformation-audit.md).
+
 ## Versions
 
 `src/batch/lake_versions.py` keeps one JSON line per version in `<lake>/_versions/<layer>.jsonl`:
@@ -143,8 +149,8 @@ no network).
 | `src/dashboard/views/pipeline.py` (changed) | "Dữ liệu đến muộn & phiên bản" block on the Pipeline page | summaries → page |
 | `tests/test_late_data.py` (new) | 19 unit tests | — |
 
-Not changed: Silver rules (`config/silver_rules_v1.yaml`, `rules.py`), the message contract
-(`src/common/contract.py`, `config/schemas/`), the stream code, the existing tests.
+The original late-data experiment kept the previous Silver rules (`config/silver_rules_v1.yaml`, `rules.py`), the message contract
+(`src/common/contract.py`, `config/schemas/`), the stream code and existing tests. The subsequent v1.3 pilot uses a new rules file.
 
 ### Trial runs
 

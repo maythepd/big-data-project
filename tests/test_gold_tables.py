@@ -35,7 +35,7 @@ def test_use_reason(spark, rules):
         ("suspect", ["spike"]), ("suspect", ["unit_relabeled", "flatline"]), ("suspect", ["unit_suspect"]),
         ("invalid", ["unit_relabeled"]),
     ], "dq_status string, dq_flags array<string>")
-    got = [r[0] for r in df.select(use_reason(rules)).collect()]
+    got = [r[0] for r in df.withColumn("value", F.lit(1.0)).select(use_reason(rules)).collect()]
     assert got == ["valid", "suspect_allowed", "suspect_allowed", "suspect_excluded", "suspect_excluded",
                    "suspect_excluded", "invalid"]
 
@@ -90,3 +90,33 @@ def test_local_day_and_75_percent_rule(spark, rules):
     assert got == {("L24", 1): (1, False, 10.0), ("L24", 2): (24, True, 10.0),
                    ("L18", 2): (18, True, 20.0), ("L17", 2): (17, False, 30.0)}
     assert {r.max_8h for r in daily.collect()} == {None}         # only O3 and CO keep max_8h
+
+
+def test_inconsistent_silver_cannot_bypass_gold(spark, rules):
+    cases = [
+        ("valid", ["coord_filled", "dup_resolved"], "valid"),
+        ("valid", ["flatline"], "invalid"),
+        ("valid", ["value_nonfinite"], "invalid"),
+        ("valid", None, "invalid"),
+        ("valid", [None], "invalid"),
+        ("suspect", [], "suspect_excluded"),
+        ("suspect", ["new_flag"], "suspect_excluded"),
+        ("suspect", ["unit_relabeled", "duplicate_conflict"], "invalid"),
+        ("suspect", ["negative_small", "coord_invalid"], "suspect_allowed"),
+    ]
+    data = spark.createDataFrame(cases, "dq_status string, dq_flags array<string>, expected string")
+    checked = data.withColumn("value", F.lit(1.)).withColumn("actual", use_reason(rules))
+    assert not checked.filter("actual != expected").take(1)
+
+
+def test_gap_fill_is_bounded_by_same_station_and_parameter(spark):
+    from src.gold.build_gold import short_gaps
+    schema = "location_id long, parameter string, hour_utc timestamp"
+    def points(items):
+        return spark.createDataFrame([(i, p, T0+timedelta(hours=h)) for i, p, h in items], schema)
+    anchors = points([(1, "pm25", 0), (1, "pm25", 7), (1, "pm25", 15), (2, "pm25", 3)])
+    options = points([(1, "pm25", 1), (1, "pm25", 6), (1, "pm25", 8), (1, "pm25", 16),
+                      (1, "pm10", 1), (2, "pm25", 2)])
+    got = short_gaps(options, anchors, 6)
+    assert sorted(r[0] for r in got.select(F.unix_seconds("hour_utc")).collect()) == [
+        int(T0.timestamp())+3600, int(T0.timestamp())+21600]

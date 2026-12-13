@@ -1,0 +1,32 @@
+{
+  "2025-01": {
+    "bias_ge_1.5": 14,
+    "bias_ge_10": 0,
+    "bias_ge_100": 0,
+    "bias_ge_2": 8,
+    "control_ge_1.5": 13,
+    "control_ge_10": 0,
+    "control_ge_100": 0,
+    "control_ge_2": 2,
+    "scale_down_ge_1.5": 25,
+    "scale_down_ge_10": 25,
+    "scale_down_ge_100": 25,
+    "scale_down_ge_2": 25,
+    "windows": 25
+  },
+  "2026-10": {
+    "bias_ge_1.5": 21,
+    "bias_ge_10": 0,
+    "bias_ge_100": 0,
+    "bias_ge_2": 13,
+    "control_ge_1.5": 13,
+    "control_ge_10": 0,
+    "control_ge_100": 0,
+    "control_ge_2": 4,
+    "scale_down_ge_1.5": 36,
+    "scale_down_ge_10": 36,
+    "scale_down_ge_100": 36,
+    "scale_down_ge_2": 36,
+    "windows": 36
+  }
+}
