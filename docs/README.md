@@ -17,6 +17,7 @@ One file per topic, grouped by the parts of the project guideline.
 | [sensor-quality-control.md](sensor-quality-control.md) | Sensor quality control on Gold: neighbour comparison, stuck-sensor periods, quarantine layer |
 | [spark-custom-aggregation-and-cbo.md](spark-custom-aggregation-and-cbo.md) | Pandas UDAFs against built-in aggregations; cost-based optimizer and join reordering |
 | [statistics-and-time-series.md](statistics-and-time-series.md) | PM2.5 per country: Summarizer, Correlation, seasons, trend tests, exceedance, autocorrelation |
+| [forecasting.md](forecasting.md) | AQI forecast (1–24 h) and early warning: Spark MLlib, compared with XGBoost and an LSTM |
 
 ## Streaming and ingestion
 
