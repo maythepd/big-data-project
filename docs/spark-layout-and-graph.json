@@ -1,0 +1,469 @@
+{
+  "coverage_matrix": {
+    "source": "src/eda/profile_silver_for_gold.py",
+    "parameters": [
+      {
+        "parameter": "pm25",
+        "locations": 51298,
+        "location_hours": 322478600,
+        "locations_ge_30_days": 19144,
+        "vn_locations": 56,
+        "vn_location_hours": 316049
+      },
+      {
+        "parameter": "no2",
+        "locations": 14621,
+        "location_hours": 277233260,
+        "locations_ge_30_days": 12715,
+        "vn_locations": 37,
+        "vn_location_hours": 133528
+      },
+      {
+        "parameter": "o3",
+        "locations": 11825,
+        "location_hours": 259081026,
+        "locations_ge_30_days": 10223,
+        "vn_locations": 5,
+        "vn_location_hours": 49381
+      },
+      {
+        "parameter": "pm10",
+        "locations": 37650,
+        "location_hours": 228875411,
+        "locations_ge_30_days": 12335,
+        "vn_locations": 38,
+        "vn_location_hours": 147893
+      },
+      {
+        "parameter": "so2",
+        "locations": 10155,
+        "location_hours": 173523054,
+        "locations_ge_30_days": 8830,
+        "vn_locations": 5,
+        "vn_location_hours": 38604
+      },
+      {
+        "parameter": "co",
+        "locations": 7937,
+        "location_hours": 122358664,
+        "locations_ge_30_days": 6827,
+        "vn_locations": 37,
+        "vn_location_hours": 135250
+      },
+      {
+        "parameter": "no",
+        "locations": 5273,
+        "location_hours": 64907816,
+        "locations_ge_30_days": 4885,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "nox",
+        "locations": 3191,
+        "location_hours": 49985268,
+        "locations_ge_30_days": 2979,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "temperature",
+        "locations": 27603,
+        "location_hours": 46964356,
+        "locations_ge_30_days": 5590,
+        "vn_locations": 5,
+        "vn_location_hours": 24272
+      },
+      {
+        "parameter": "relativehumidity",
+        "locations": 27387,
+        "location_hours": 45276933,
+        "locations_ge_30_days": 5393,
+        "vn_locations": 5,
+        "vn_location_hours": 24272
+      },
+      {
+        "parameter": "pm1",
+        "locations": 29438,
+        "location_hours": 42779682,
+        "locations_ge_30_days": 5536,
+        "vn_locations": 5,
+        "vn_location_hours": 24272
+      },
+      {
+        "parameter": "um003",
+        "locations": 27338,
+        "location_hours": 37333439,
+        "locations_ge_30_days": 4595,
+        "vn_locations": 5,
+        "vn_location_hours": 24272
+      },
+      {
+        "parameter": "bc",
+        "locations": 341,
+        "location_hours": 4252496,
+        "locations_ge_30_days": 242,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "wind_direction",
+        "locations": 561,
+        "location_hours": 3364400,
+        "locations_ge_30_days": 530,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "wind_speed",
+        "locations": 559,
+        "location_hours": 3352898,
+        "locations_ge_30_days": 527,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "pressure",
+        "locations": 21209,
+        "location_hours": 2586118,
+        "locations_ge_30_days": 94,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "um025",
+        "locations": 23076,
+        "location_hours": 1643745,
+        "locations_ge_30_days": 24,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "um100",
+        "locations": 23074,
+        "location_hours": 1641836,
+        "locations_ge_30_days": 22,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "um010",
+        "locations": 23074,
+        "location_hours": 1641836,
+        "locations_ge_30_days": 22,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "um005",
+        "locations": 21972,
+        "location_hours": 1484143,
+        "locations_ge_30_days": 0,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "um050",
+        "locations": 21972,
+        "location_hours": 1484143,
+        "locations_ge_30_days": 0,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "pm4",
+        "locations": 105,
+        "location_hours": 1217543,
+        "locations_ge_30_days": 98,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "voc",
+        "locations": 3422,
+        "location_hours": 209527,
+        "locations_ge_30_days": 0,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "co2",
+        "locations": 42,
+        "location_hours": 154218,
+        "locations_ge_30_days": 37,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "ch4",
+        "locations": 16,
+        "location_hours": 753,
+        "locations_ge_30_days": 0,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      },
+      {
+        "parameter": "ufp",
+        "locations": 1,
+        "location_hours": 1,
+        "locations_ge_30_days": 0,
+        "vn_locations": 0,
+        "vn_location_hours": 0
+      }
+    ]
+  },
+  "bucketing": {
+    "source": "src/eda/profile_silver_for_gold.py",
+    "runs": [
+      {
+        "variant": "plain",
+        "year": 2024,
+        "seconds": 194.8,
+        "exchanges": 5,
+        "sort_merge_joins": 2,
+        "pair_hours": 413685
+      },
+      {
+        "variant": "bucketed",
+        "year": 2024,
+        "seconds": 94.4,
+        "exchanges": 2,
+        "sort_merge_joins": 2,
+        "pair_hours": 413685
+      }
+    ],
+    "plan_checks": {
+      "plain": {
+        "partition_filter": "year = 2024"
+      },
+      "bucketed": {
+        "partition_filter": "year = 2024",
+        "bucketed_scan": true,
+        "selected_buckets": "64 of 64"
+      }
+    }
+  },
+  "graph": {
+    "source": "src/graph/station_graph.py",
+    "run_id": "station_graph_sea_2025",
+    "args": {
+      "run_id": "station_graph_sea_2025",
+      "start": "2025-01-01",
+      "end": "2026-01-01",
+      "bbox": "92,-11,141,29",
+      "min_days": 120,
+      "max_km": 400,
+      "anomaly_days": 15,
+      "max_lag": 2,
+      "min_overlap": 60,
+      "link_r": 0.6,
+      "lead_r": 0.4,
+      "lead_gap": 0.1,
+      "shift_gap": 0.2,
+      "episode_pm25": 50.0,
+      "episode_km": 200,
+      "cc_algorithm": "graphframes"
+    },
+    "counts": {
+      "vertices": 609,
+      "station_days": 144920,
+      "pairs_directed": 71856,
+      "suspected_time_shift": 40,
+      "pair_correlations": 71150,
+      "link_edges": 17607,
+      "lead_edges": 8844,
+      "components": 27,
+      "communities": 35,
+      "chains": 54125,
+      "episode_vertices": 8711,
+      "episode_edges": 150393,
+      "station_days_above": 8711,
+      "episodes": 304
+    },
+    "timings_s": {
+      "vertices_series_pairs": 29.1,
+      "lagged_correlations": 17.7,
+      "components_pagerank": 55.6,
+      "motifs_bfs": 19.1,
+      "episodes": 74.4,
+      "total": 197.4
+    },
+    "vertices_by_country": {
+      "PH": 55,
+      "TH": 291,
+      "TW": 86,
+      "MY": 4,
+      "LA": 109,
+      "HK": 15,
+      "??": 13,
+      "ID": 8,
+      "SG": 4,
+      "JP": 6,
+      "VN": 8,
+      "IN": 6,
+      "KH": 3,
+      "CN": 1
+    },
+    "largest_components": [
+      {
+        "component": 135,
+        "stations": 403,
+        "countries": [
+          "??",
+          "LA",
+          "MY",
+          "TH"
+        ]
+      },
+      {
+        "component": 3844,
+        "stations": 89,
+        "countries": [
+          "??",
+          "TW"
+        ]
+      },
+      {
+        "component": 1543132,
+        "stations": 48,
+        "countries": [
+          "PH"
+        ]
+      },
+      {
+        "component": 7727,
+        "stations": 20,
+        "countries": [
+          "??",
+          "CN",
+          "HK"
+        ]
+      },
+      {
+        "component": 1214792,
+        "stations": 7,
+        "countries": [
+          "??",
+          "JP"
+        ]
+      },
+      {
+        "component": 2161290,
+        "stations": 7,
+        "countries": [
+          "VN"
+        ]
+      }
+    ],
+    "top_episodes": [
+      {
+        "start": "2025-02-27",
+        "end": "2025-04-13",
+        "days": 46,
+        "stations": 300,
+        "station_days": 4198,
+        "countries": [
+          "??",
+          "LA",
+          "TH",
+          "VN"
+        ],
+        "peak_pm25": 297.0217,
+        "mean_pm25": 84.9235
+      },
+      {
+        "start": "2025-01-18",
+        "end": "2025-01-27",
+        "days": 10,
+        "stations": 139,
+        "station_days": 638,
+        "countries": [
+          "??",
+          "LA",
+          "TH"
+        ],
+        "peak_pm25": 117.0684,
+        "mean_pm25": 68.6121
+      },
+      {
+        "start": "2025-02-10",
+        "end": "2025-02-23",
+        "days": 14,
+        "stations": 204,
+        "station_days": 628,
+        "countries": [
+          "??",
+          "LA",
+          "TH"
+        ],
+        "peak_pm25": 150.5735,
+        "mean_pm25": 62.0009
+      },
+      {
+        "start": "2025-04-20",
+        "end": "2025-05-02",
+        "days": 13,
+        "stations": 116,
+        "station_days": 409,
+        "countries": [
+          "LA",
+          "TH"
+        ],
+        "peak_pm25": 218.3626,
+        "mean_pm25": 78.6082
+      },
+      {
+        "start": "2025-01-30",
+        "end": "2025-02-05",
+        "days": 7,
+        "stations": 114,
+        "station_days": 361,
+        "countries": [
+          "??",
+          "LA",
+          "TH"
+        ],
+        "peak_pm25": 80.1421,
+        "mean_pm25": 58.2515
+      }
+    ],
+    "chain_types": [
+      {
+        "a": "LA",
+        "b": "TH",
+        "c": "TH",
+        "chains": 28037
+      },
+      {
+        "a": "LA",
+        "b": "LA",
+        "c": "TH",
+        "chains": 19697
+      },
+      {
+        "a": "TH",
+        "b": "TH",
+        "c": "LA",
+        "chains": 2867
+      },
+      {
+        "a": "TH",
+        "b": "LA",
+        "c": "LA",
+        "chains": 1854
+      },
+      {
+        "a": "VN",
+        "b": "LA",
+        "c": "LA",
+        "chains": 406
+      },
+      {
+        "a": "TH",
+        "b": "TH",
+        "c": "??",
+        "chains": 332
+      }
+    ]
+  }
+}

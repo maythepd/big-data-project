@@ -50,6 +50,24 @@ The audit reads all 183 UTC month partitions available between November 2006 and
 | Duplicate copies collapsed by the published job | 799,231,929 |
 | Published Silver measurements | 3,225,456,640 |
 
+### Gold built from this Silver
+
+Every Gold table has the same 183 populated months, November 2006 to September 2026. Row counts come from the Parquet footers, so no Spark job is needed.
+
+| Gold table | Files | Rows |
+|---|---:|---:|
+| station_hourly | 551 | 1,702,539,533 |
+| station_hourly_aqi | 262 | 523,451,298 |
+| station_daily | 187 | 87,007,474 |
+| station_daily_aqi | 183 | 26,577,879 |
+
+```bash
+python -c "import glob, pyarrow.parquet as pq; t='station_hourly'; \
+print(sum(pq.ParquetFile(f).metadata.num_rows for f in glob.glob(f'$HOME/openaq_lake/gold/{t}/year=*/month=*/*.parquet')))"
+```
+
+These counts describe the published baseline, Silver v1.2 and Gold v1.1. The R13 and R15 rebuild will change them; compare by month and key before replacing these tables.
+
 ### R15
 
 The Arrow scan reads both original text and the parsed value for every input. Only ordinary decimal or scientific notation matching a subset of the production grammar and parsed values with magnitude below 1e290 bypass the second pass. At that magnitude the configured unit conversions cannot overflow. Spark evaluates the remaining rows with the production rules and compares their raw fields and reasons to published quarantine with multiplicity preserved.

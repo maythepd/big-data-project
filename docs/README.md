@@ -16,8 +16,10 @@ One file per topic, grouped by the parts of the project guideline.
 | [late-data-and-versioning.md](late-data-and-versioning.md) | Late-arriving archive data: incremental rebuild of the months it touches, lake versions, rollback |
 | [sensor-quality-control.md](sensor-quality-control.md) | Sensor quality control on Gold: neighbour comparison, stuck-sensor periods, quarantine layer |
 | [spark-custom-aggregation-and-cbo.md](spark-custom-aggregation-and-cbo.md) | Pandas UDAFs against built-in aggregations; cost-based optimizer and join reordering |
+| [spark-layout-and-graph.md](spark-layout-and-graph.md) | Pivot and unpivot coverage matrix, partition pruning, bucketing, GraphFrames station graph |
+| [silver-sort-experiment.md](silver-sort-experiment.md) | One local sort for the partitioned Silver write: spill, file order and run time |
 | [statistics-and-time-series.md](statistics-and-time-series.md) | PM2.5 per country: Summarizer, Correlation, seasons, trend tests, exceedance, autocorrelation |
-| [forecasting.md](forecasting.md) | AQI forecast (1–24 h) and early warning: Spark MLlib, compared with XGBoost and an LSTM |
+| [forecasting.md](forecasting.md) | AQI forecast (1–24 h) and early warning: Spark MLlib, compared with XGBoost and an LSTM; Kaggle run and 2026 holdout |
 
 ## Streaming and ingestion
 

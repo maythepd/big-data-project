@@ -1,0 +1,288 @@
+{
+  "silver-observe": {
+    "events": "silver-observe/events/local-1797144371392",
+    "job_s": 325,
+    "final_stage_s": 62.406,
+    "final_stage_spill_MiB": 565.8391227722168,
+    "write_spill_MiB": 1099.0339288711548,
+    "write_shuffle_MiB": 777.8989868164062,
+    "sorts": [
+      {
+        "stage": 12,
+        "keys": "Sort [year ASC NULLS FIRST, month ASC NULLS FIRST], false, 0",
+        "task_sort_ms": 867
+      },
+      {
+        "stage": 12,
+        "keys": "Sort [sensors_id ASC NULLS FIRST, datetime_utc ASC NULLS FIRST], false, 0",
+        "task_sort_ms": 929
+      },
+      {
+        "stage": 9,
+        "keys": "Sort [_sensor_key ASC NULLS FIRST, datetime_utc ASC NULLS FIRST, _priority ASC NULLS FIRST, source_block ASC NULLS LAST, sensors_id ASC NULLS LAST, location_id ASC NULLS LAST, parameter_std ASC NULLS LAST, unit_std ASC NULLS LAST, value ASC NULLS LAST, lat ASC NULLS LAST, lon ASC NULLS LAST, value_raw ASC NULLS LAST, parameter ASC NULLS LAST, units ASC NULLS LAST, datetime ASC NULLS LAST, location ASC NULLS LAST, lat_num ASC NULLS LAST, lon_num ASC NULLS LAST, coord_source ASC NULLS LAST, value_num ASC NULLS LAST, datetime_offset_repaired ASC NULLS LAST], false, 0",
+        "task_sort_ms": 1455
+      },
+      {
+        "stage": 9,
+        "keys": "Sort [_sensor_key ASC NULLS FIRST, datetime_utc ASC NULLS FIRST, _w0 ASC NULLS FIRST, _w1 ASC NULLS FIRST, source_block ASC NULLS LAST], false, 0",
+        "task_sort_ms": 3191
+      },
+      {
+        "stage": 9,
+        "keys": "Sort [_sensor_key ASC NULLS FIRST, datetime_utc ASC NULLS FIRST], false, 0",
+        "task_sort_ms": 1278
+      }
+    ],
+    "stages": {
+      "4": {
+        "seconds": 0.895,
+        "tasks": 2
+      },
+      "5": {
+        "seconds": 1.301,
+        "tasks": 1
+      },
+      "6": {
+        "seconds": 1.643,
+        "tasks": 2
+      },
+      "7": {
+        "seconds": 103.836,
+        "tasks": 2
+      },
+      "9": {
+        "seconds": 119.351,
+        "tasks": 40
+      },
+      "12": {
+        "seconds": 62.406,
+        "tasks": 2
+      }
+    },
+    "physical_operators": [
+      "AdaptiveSparkPlan",
+      "Execute InsertIntoHadoopFsRelationCommand",
+      "WriteFiles",
+      "WholeStageCodegen (13)",
+      "Sort",
+      "InputAdapter",
+      "CollectMetrics",
+      "WholeStageCodegen (12)",
+      "Sort",
+      "Project",
+      "InputAdapter",
+      "ShuffleQueryStage",
+      "Exchange",
+      "WholeStageCodegen (11)",
+      "Project",
+      "InputAdapter",
+      "Project",
+      "WholeStageCodegen (10)",
+      "Filter",
+      "InputAdapter",
+      "Window",
+      "WindowGroupLimit",
+      "WholeStageCodegen (9)",
+      "Sort",
+      "Project",
+      "InputAdapter",
+      "Window",
+      "WholeStageCodegen (8)",
+      "Project",
+      "InputAdapter",
+      "Window",
+      "WholeStageCodegen (7)",
+      "Project",
+      "InputAdapter",
+      "Window",
+      "WholeStageCodegen (6)",
+      "Sort",
+      "Project",
+      "InputAdapter",
+      "Window",
+      "WholeStageCodegen (5)",
+      "Sort",
+      "InputAdapter",
+      "ShuffleQueryStage",
+      "Exchange",
+      "WholeStageCodegen (4)",
+      "Project",
+      "BroadcastHashJoin",
+      "Project",
+      "Project",
+      "Project",
+      "BroadcastHashJoin",
+      "Project",
+      "BroadcastHashJoin",
+      "Project",
+      "Project",
+      "Filter",
+      "ColumnarToRow",
+      "InputAdapter",
+      "Scan parquet ",
+      "InputAdapter",
+      "BroadcastQueryStage",
+      "BroadcastExchange",
+      "WholeStageCodegen (1)",
+      "Filter",
+      "ColumnarToRow",
+      "InputAdapter",
+      "Scan parquet ",
+      "InputAdapter",
+      "BroadcastQueryStage",
+      "BroadcastExchange",
+      "WholeStageCodegen (2)",
+      "Filter",
+      "Scan ExistingRDD",
+      "InputAdapter",
+      "BroadcastQueryStage",
+      "BroadcastExchange",
+      "WholeStageCodegen (3)",
+      "Project",
+      "Filter",
+      "ColumnarToRow",
+      "InputAdapter",
+      "Scan parquet "
+    ]
+  },
+  "silver-sort": {
+    "events": "silver-sort/events/local-1797146024762",
+    "job_s": 330,
+    "final_stage_s": 55.33,
+    "final_stage_spill_MiB": 257.2525577545166,
+    "write_spill_MiB": 787.5415744781494,
+    "write_shuffle_MiB": 777.8989868164062,
+    "sorts": [
+      {
+        "stage": 12,
+        "keys": "Sort [year ASC NULLS FIRST, month ASC NULLS FIRST, sensors_id ASC NULLS FIRST, datetime_utc ASC NULLS FIRST], false, 0",
+        "task_sort_ms": 1317
+      },
+      {
+        "stage": 9,
+        "keys": "Sort [_sensor_key ASC NULLS FIRST, datetime_utc ASC NULLS FIRST, _priority ASC NULLS FIRST, source_block ASC NULLS LAST, sensors_id ASC NULLS LAST, location_id ASC NULLS LAST, parameter_std ASC NULLS LAST, unit_std ASC NULLS LAST, value ASC NULLS LAST, lat ASC NULLS LAST, lon ASC NULLS LAST, value_raw ASC NULLS LAST, parameter ASC NULLS LAST, units ASC NULLS LAST, datetime ASC NULLS LAST, location ASC NULLS LAST, lat_num ASC NULLS LAST, lon_num ASC NULLS LAST, coord_source ASC NULLS LAST, value_num ASC NULLS LAST, datetime_offset_repaired ASC NULLS LAST], false, 0",
+        "task_sort_ms": 1405
+      },
+      {
+        "stage": 9,
+        "keys": "Sort [_sensor_key ASC NULLS FIRST, datetime_utc ASC NULLS FIRST, _w0 ASC NULLS FIRST, _w1 ASC NULLS FIRST, source_block ASC NULLS LAST], false, 0",
+        "task_sort_ms": 3085
+      },
+      {
+        "stage": 9,
+        "keys": "Sort [_sensor_key ASC NULLS FIRST, datetime_utc ASC NULLS FIRST], false, 0",
+        "task_sort_ms": 1180
+      }
+    ],
+    "stages": {
+      "4": {
+        "seconds": 1.153,
+        "tasks": 2
+      },
+      "5": {
+        "seconds": 1.509,
+        "tasks": 1
+      },
+      "6": {
+        "seconds": 1.909,
+        "tasks": 2
+      },
+      "7": {
+        "seconds": 112.255,
+        "tasks": 2
+      },
+      "9": {
+        "seconds": 116.216,
+        "tasks": 40
+      },
+      "12": {
+        "seconds": 55.33,
+        "tasks": 2
+      }
+    },
+    "physical_operators": [
+      "AdaptiveSparkPlan",
+      "Execute InsertIntoHadoopFsRelationCommand",
+      "WriteFiles",
+      "WholeStageCodegen (13)",
+      "Sort",
+      "InputAdapter",
+      "CollectMetrics",
+      "WholeStageCodegen (12)",
+      "Project",
+      "InputAdapter",
+      "ShuffleQueryStage",
+      "Exchange",
+      "WholeStageCodegen (11)",
+      "Project",
+      "InputAdapter",
+      "Project",
+      "WholeStageCodegen (10)",
+      "Filter",
+      "InputAdapter",
+      "Window",
+      "WindowGroupLimit",
+      "WholeStageCodegen (9)",
+      "Sort",
+      "Project",
+      "InputAdapter",
+      "Window",
+      "WholeStageCodegen (8)",
+      "Project",
+      "InputAdapter",
+      "Window",
+      "WholeStageCodegen (7)",
+      "Project",
+      "InputAdapter",
+      "Window",
+      "WholeStageCodegen (6)",
+      "Sort",
+      "Project",
+      "InputAdapter",
+      "Window",
+      "WholeStageCodegen (5)",
+      "Sort",
+      "InputAdapter",
+      "ShuffleQueryStage",
+      "Exchange",
+      "WholeStageCodegen (4)",
+      "Project",
+      "BroadcastHashJoin",
+      "Project",
+      "Project",
+      "Project",
+      "BroadcastHashJoin",
+      "Project",
+      "BroadcastHashJoin",
+      "Project",
+      "Project",
+      "Filter",
+      "ColumnarToRow",
+      "InputAdapter",
+      "Scan parquet ",
+      "InputAdapter",
+      "BroadcastQueryStage",
+      "BroadcastExchange",
+      "WholeStageCodegen (1)",
+      "Filter",
+      "ColumnarToRow",
+      "InputAdapter",
+      "Scan parquet ",
+      "InputAdapter",
+      "BroadcastQueryStage",
+      "BroadcastExchange",
+      "WholeStageCodegen (2)",
+      "Filter",
+      "Scan ExistingRDD",
+      "InputAdapter",
+      "BroadcastQueryStage",
+      "BroadcastExchange",
+      "WholeStageCodegen (3)",
+      "Project",
+      "Filter",
+      "ColumnarToRow",
+      "InputAdapter",
+      "Scan parquet "
+    ]
+  }
+}

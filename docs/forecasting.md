@@ -92,6 +92,58 @@ What this shows:
 - **Every warned episode had its warning up a full 24 hours ahead** (the median lead is 24 hours for all models). December pollution in northern Vietnam builds up over days, so the lead time saturates at the 24-hour window.
 - **Training time:** Spark trained on CPU in Docker, in 6 minutes for both standards including evaluation. XGBoost took about 13 seconds per model and the LSTM 15–18 seconds, both on the RTX 5070 Ti GPU.
 
+## Results (Kaggle run `ml_kaggle_2y_v1`)
+
+The same code was rerun on Kaggle from a packaged copy of the two-year Gold AQI table, to get a complete, checksummed set of outputs and to test the saved models on 2026 data. Metrics are in [models/ml_kaggle_2y_v1/](../models/ml_kaggle_2y_v1/): [metrics.json](../models/ml_kaggle_2y_v1/metrics.json) (Spark), [comparison.json](../models/ml_kaggle_2y_v1/comparison.json) (Spark, XGBoost and LSTM on CUDA) and [evaluation_2026.json](../models/ml_kaggle_2y_v1/evaluation_2026.json) (holdout).
+
+- **Input:** 9,940,682 station-hours with an AQI value, 2,174 stations, 42 in Vietnam, 1 January 2024 to 31 December 2025 UTC. This is 163 rows and one station more than `ml_hist_2y`.
+- **Split (UTC):** train before 26 November 2025, validation from 27 November, test 4–31 December. Training and validation drop origins whose 24-hour window reaches the next split.
+- **Spark settings:** GBT with 60 trees, random forest with 40 trees, 3 sampled horizons per origin, 20% of non-Vietnam origins for training and testing; every Vietnam origin is kept. The Spark step took 1,807 s on the Kaggle CPU, 124 s of it for features.
+- **Output check:** an independent script recomputed MAE and the warning TP, FP and FN from the saved predictions, and all four Spark models reloaded in a local Spark 3.5.5.
+
+### Test month, Vietnam stations
+
+MAE in AQI points; P and R are hourly precision and recall in %; "Episodes" counts episodes above 150 warned in advance. Persistence keeps the current AQI; the warning baseline is "the last 24 hours already went above 150". Sample sizes at +1/+6/+24 h are 3,479/3,406/3,283 (VN) and 3,634/3,572/3,454 (US), the same in both runs.
+
+| Standard | Method | +1 h | +6 h | +24 h | P | R | F1 | Episodes |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| VN | Baseline | 6.29 | 23.68 | 33.48 | 75.8 | 76.7 | 0.763 | 55/70 |
+| VN | Spark, `ml_hist_2y` | 8.73 | 22.70 | 33.58 | 63.3 | 95.8 | 0.762 | 70/70 |
+| VN | Spark, `ml_kaggle_2y_v1` | 9.76 | 23.34 | **32.64** | 63.2 | 95.9 | 0.762 | 70/70 |
+| VN | XGBoost | 9.79 | 22.86 | 33.47 | 68.4 | 93.7 | **0.791** | 70/70 |
+| VN | LSTM | **4.83** | **22.33** | 33.18 | 96.5 | 57.6 | 0.721 | 54/70 |
+| US | Baseline | 6.18 | 22.23 | **31.24** | 85.2 | 85.5 | 0.854 | 75/86 |
+| US | Spark, `ml_hist_2y` | 9.54 | 22.59 | 31.47 | 82.4 | 91.2 | 0.866 | 85/86 |
+| US | Spark, `ml_kaggle_2y_v1` | 9.65 | 21.91 | 32.14 | 82.2 | 91.4 | 0.866 | 85/86 |
+| US | XGBoost | 9.56 | 22.29 | 33.04 | 85.1 | 90.1 | **0.875** | 85/86 |
+| US | LSTM | **5.42** | **21.79** | 32.24 | 97.5 | 64.8 | 0.779 | 66/86 |
+
+The conclusions of `ml_hist_2y` hold: the LSTM is best at 1 hour, the trees lose to persistence at 1 hour, and nothing beats persistence by much at 24 hours. The two Spark runs differ slightly. Their inputs differ by 163 rows, and training uses a seeded sample of 20% of the non-Vietnam origins.
+
+### 2026 holdout, 14 Vietnam stations
+
+[src/ml/evaluate_holdout.py](../src/ml/evaluate_holdout.py) loads the four saved Spark models without refitting and makes rolling forecasts from every 2026 origin, using only observations available at that origin. The input is 39,946 Vietnam station-hours from 1 January to 26 November 2026, 17:00 UTC. The warning thresholds (0.10 for VN, 0.25 for US) were chosen on the validation week and left unchanged.
+
+| Standard | Method | +1 h | +6 h | +24 h | P | R | F1 | F2 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| VN | Baseline | **6.41** | 21.11 | 24.01 | 66.4 | 66.7 | **0.665** | 0.666 |
+| VN | Spark GBT / RF | 7.46 | **18.92** | **22.63** | 42.3 | 89.5 | 0.575 | **0.732** |
+| US | Baseline | **7.74** | 23.09 | 25.18 | 74.6 | 74.7 | **0.747** | 0.747 |
+| US | Spark GBT / RF | 8.90 | **20.65** | **24.21** | 66.8 | 83.0 | 0.740 | **0.791** |
+
+Forecast samples at +1/+6/+24 h are 38,813/36,929/36,665 (VN) and 39,499/37,730/37,352 (US).
+
+- **Spark beats persistence at 6 and 24 hours on unseen 2026 data**, and loses at 1 hour, as in the December test.
+- **The warning trades precision for recall.** Of 35,066 labelled VN origins, the random forest warned 5,714 correctly, raised 7,789 false alarms and missed 669. The baseline had 4,256, 2,154 and 2,127. F2 rises and F1 falls.
+- **Handling:** keep the validation threshold so the holdout stays a fair test. To reduce false alarms, choose a new threshold on a separate validation period, then test it on data the threshold has not seen.
+
+```bash
+LAKE_DIR=<lake with gold/ml/<run>, models/<run>, gold/station_hourly_aqi and holdout/> \
+  spark-submit src/ml/evaluate_holdout.py ml_kaggle_2y_v1
+```
+
+`holdout/` holds the 2026 Vietnam rows in the `station_hourly_aqi` schema. The script also reads 31 December 2025 from Gold so the first 2026 origins have their lag features. Only the JSON metrics are kept in the repository; the model weights of this run stay with the Kaggle output.
+
 ## Run
 
 ```bash
@@ -113,4 +165,4 @@ Tests: `tests/test_ml_scoring.py` (no Spark) and `tests/test_ml_features.py` (in
 
 - **No weather features.** Wind, rain and temperature inversions drive the 24-hour error. The OpenWeather source in Silver could supply them.
 - **The forecast starts from each station's last hour in Gold** (31 December 2025). It is not live; feeding it the stream's latest hours is the next step.
-- **A short Vietnam test.** The test month has about 3,500 Vietnam station-hours per horizon, from the few stations active in December 2025.
+- **A short Vietnam test.** The test month has about 3,500 Vietnam station-hours per horizon, from the few stations active in December 2025. The 2026 holdout above gives the Spark models about 39,000 Vietnam station-hours per horizon; XGBoost and the LSTM have not been evaluated on it yet.
