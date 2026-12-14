@@ -26,6 +26,8 @@ One file per topic, grouped by the parts of the project guideline.
 | [fault-tolerance-report.md](fault-tolerance-report.md) | Fault tolerance results |
 | [fault-injection.md](fault-injection.md) | Data faults injected into Near-Silver, and the rules that catch them |
 | [bigdata-experiments.md](bigdata-experiments.md) | Load, failures, memory, reruns and schema changes |
+| [demo-guide.md](demo-guide.md) | The project step by step (problem, solution, result) and the live demo on one or several machines |
+| [../k8s/README.md](../k8s/README.md) | Kubernetes: Kafka through Strimzi, the validator scaled by KEDA, surviving the loss of a machine |
 
 ## Operations
 

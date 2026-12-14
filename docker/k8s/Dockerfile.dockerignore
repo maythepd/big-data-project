@@ -1,0 +1,6 @@
+# the build context is the repo root: send only what the Dockerfile copies
+*
+!src/
+!config/
+!loadtest/
+**/__pycache__

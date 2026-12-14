@@ -1,0 +1,81 @@
+# The stream validator (src/streaming/validator.py) as a Deployment that KEDA scales by consumer
+# lag: the Kubernetes form of docker-compose.autoscale.yml + src/streaming/autoscaler.py.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: validator
+  labels: {app: validator}
+spec:
+  # no `replicas:` here: KEDA's HPA owns the count, and a re-apply would reset it to the file's value
+  selector:
+    matchLabels: {app: validator}
+  template:
+    metadata:
+      labels: {app: validator}
+    spec:
+      # scale-in sends SIGTERM: the validator finishes its batch, commits and leaves the group
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: validator
+          image: openaq-app:dev
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "src.streaming.validator",
+                    "--in", "autoscale-in", "--out", "autoscale-valid", "--dlq", "autoscale-dlq"]
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: openaq-kafka-bootstrap:9092
+          resources:
+            requests: {cpu: 250m, memory: 96Mi}
+            limits: {memory: 192Mi}
+      # spread the replicas over the nodes
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: validator}
+      # a replica on a node that stops answering moves after 10 s, not the default 300 s
+      tolerations:
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 10
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 10
+---
+# KEDA's Kafka scaler: replicas = total lag of the group / lagThreshold, between 1 and 6, at most
+# one per partition. The same rule and limits as the experiment's autoscaler.py run
+# (--lag-per-replica 20000, --max 6, --scale-in-after 60); the HPA checks every 15 s.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: validator
+spec:
+  scaleTargetRef:
+    name: validator
+  minReplicaCount: 1
+  maxReplicaCount: 6
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 60
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: openaq-kafka-bootstrap.openaq.svc:9092   # KEDA runs in its own namespace
+        consumerGroup: validator
+        topic: autoscale-in
+        lagThreshold: "20000"
+        offsetResetPolicy: earliest
+    # Lag alone scales in as soon as the replicas catch up, under a load one replica cannot carry,
+    # and the lag comes back (run 3 of the experiment, and again here). The experiment's fix was a
+    # rate term (--rate-per-replica 4000); KEDA's Kafka scaler has no rate, but CPU follows it:
+    # one replica uses about 860m at 4,400 msg/s, so 800m per replica is about 4,000 msg/s.
+    # The HPA takes the larger of the two counts.
+    - type: cpu
+      metricType: AverageValue
+      metadata:
+        value: "800m"

@@ -1,0 +1,42 @@
+# Locust (loadtest/locustfile.py): sensor fleets and a broken feed writing to the validator's input
+# topic. Web UI: `kubectl -n openaq port-forward svc/locust 8089` then http://localhost:8089
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: locust
+  labels: {app: locust}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: locust}
+  template:
+    metadata:
+      labels: {app: locust}
+    spec:
+      containers:
+        - name: locust
+          image: openaq-app:dev
+          imagePullPolicy: IfNotPresent
+          command: ["locust", "-f", "loadtest/locustfile.py", "SensorFleet", "BadDataSender"]
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: openaq-kafka-bootstrap:9092
+            - name: LOADTEST_TOPIC
+              value: autoscale-in
+            - name: LOADTEST_BATCH
+              value: "100"
+          ports:
+            - containerPort: 8089
+          resources:
+            requests: {cpu: 500m, memory: 256Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: locust
+spec:
+  selector: {app: locust}
+  ports:
+    - port: 8089
+      targetPort: 8089
