@@ -1,5 +1,16 @@
 # Vietnamese Air Quality Big Data
 
+## Defense demo on the prepared WSL host
+
+Use one mode at a time. The release contains source code and test evidence. It depends on the team's local data, runtime, images and persistent volumes. After extraction, run commands from the directory containing this README. On Windows, extract inside WSL with `unzip` to preserve executable permissions.
+
+- **Streaming** · Follow the [three-node guide](k8s/trio/README.md). The form on loopback port 18502 sends synthetic Hanoi measurements through Kafka, a validator, Spark and MongoDB. Use **Auto stream** for six readings or **Replay** for consumer recovery. Stop the form and the cluster before opening History.
+- **History and forecasts** · Set `AIR_QUALITY_WORKSPACE` to the parent directory of `big-data-project`, `openaq_lake` and `kaggle-aqi`. Run `bash scripts/history/check.sh serve` and open http://127.0.0.1:18934. The eight English pages use existing Gold, a saved latest-readings snapshot and historical forecasts for 42 stations. Press Ctrl+C to close. Run `bash scripts/history/check.sh test` for the interaction checks and both AQI standards. Optional browser checks require the prepared Chromium installation and `HISTORY_BROWSER=1`.
+- **Prerequisites** · Docker, the local stopped Mongo container named `mongo`, mongo:8.0.4, the local project environment file, the extracted ml_kaggle_2y_v1 results and at least 4,300,000 KiB available in WSL. The launcher briefly starts the source for reads, copies selected data into a temporary isolated container and stops the source. Keep credentials outside the release.
+- **Data scope** · The 183-month Silver v1.3 reconciliation used a separate lake. Gold and the forecast models retain their earlier inputs. The three logical nodes share one host.
+
+## Project overview
+
 A big-data pipeline for air quality in Vietnam. It combines two kinds of data:
 
 - **History:** the full OpenAQ historical archive on AWS S3, tens of millions of small compressed CSV files, downloaded once and processed in batch.
@@ -18,21 +29,23 @@ Streaming  API producers -> Kafka -> Spark -> HDFS archive, dead letters and str
 Serving    MongoDB and older Gold periods -> Streamlit
 ```
 
-The [single-node Kubernetes deployment](k8s/local/README.md) exercises the Live path.
+The [three-node demonstration](k8s/trio/README.md) runs three KRaft brokers and separates the Live and Locust topics on one host. See [recorded results](k8s/trio/evidence/).
+
 Kafka, Spark Structured Streaming and MongoDB run as Kubernetes workloads on K3s via k3d.
-A WSL producer sends synthetic readings and a Streamlit process in WSL displays them.
-The [deployment results](k8s/local/evidence/README.md) include measured latency, consumer
-recovery, access tests and validator scaling. All pods share one physical host.
+A Streamlit form in WSL sends synthetic readings and shows them once MongoDB has them.
+Earlier [single-node results](docs/evidence/kubernetes-single-node/README.md) cover
+latency, consumer recovery, access tests and validator scaling. All nodes share one
+physical host.
 
 The historical batch runs on local storage. HDFS and the three-broker Kafka experiment use
 Docker Compose separately. Streaming Silver can be copied into the batch input when enabled.
-The local Kubernetes run does not establish multi-node availability or cloud performance.
+The k3d cluster does not establish multi-host availability or cloud performance.
 
 ## Current progress
 
 | Part | Status |
 |---|---|
-| [Kubernetes Live deployment](k8s/local/README.md) | Verified on one node with Kafka, Spark, MongoDB and a host-side dashboard |
+| [Kubernetes Live deployment](k8s/trio/README.md) | Verified on three k3d nodes (1 server + 2 agents): Strimzi Kafka with 3 brokers, Spark, MongoDB and KEDA-scaled validators. |
 | Historical ingestion: S3 manifest, download (with parallel Kaggle sessions), validation, schema inspection | Done |
 | Historical preprocessing: compaction, Near-Silver Parquet | Done |
 | Uploading raw files to HDFS (`stage_to_hdfs.py`) | Done |
@@ -44,22 +57,23 @@ The local Kubernetes run does not establish multi-node availability or cloud per
 | Spark streaming consumer: stream archive in HDFS and `latest_readings` in MongoDB | Local OpenAQ API → Kafka → Spark → HDFS/MongoDB verified |
 | Consumer queries restart independently; Kafka start offsets configurable | Written; tested with simulated queries |
 | OpenAQ Silver streaming with historical rules | v1.3 tested with local Spark commits. Existing deployments remain unchanged. |
-| [R13/R15 and validation](docs/transformation-audit.md) | v1.3 isolated pilot, pending migration decision |
+| [R13/R15 and validation](docs/transformation-audit.md) | Silver v1.3 reconciled on all 183 months on a separate lake; switching the main lake is pending |
 | Historical Silver v1.2 (rules R01–R14, `src/silver/`) | Done; 3.1 billion rows, reconciliation exact |
 | Gold v1: station × hour, US EPA and Vietnam AQI, daily tables (`src/gold/`) | Done; validated on all 181 months |
 | MongoDB serving database (replaces PostgreSQL) | Done; global hourly keeps the last 12 Gold months, older ones are read from Gold |
 | Streamlit dashboard (`src/dashboard/`) | Running locally |
 | Lite Docker stack (`scripts/stack.sh`) | Written; not yet measured |
-| WAQI and OpenWeather in Gold | [Station matching and fallback](src/gold/build_gold.py) implemented. Full rebuild validation pending. |
+| WAQI and OpenWeather in Gold | [Station matching and fallback](src/gold/build_gold.py) validated on all 73 Vietnam months (2020-11 to 2026-11) on Silver v1.2; rerun on v1.3 pending |
 
 "Tested locally" refers to PySpark 3.5.9 and MongoDB 8.0.4. The OpenAQ Docker
-pipeline has run end to end. WAQI/OpenWeather and the team's physical HDFS
-cluster still require end-to-end validation.
+pipeline has run end to end. The team's physical HDFS cluster still requires
+end-to-end validation.
 
 ## Repository layout
 
 ```
-k8s/local/                   Kubernetes manifests, deployment scripts and measured results
+k8s/                         Kafka, validator and Locust manifests shared by the cluster
+k8s/trio/                    three-node k3d scripts, Live demo and recorded results
 docker-compose.yml           Kafka: 3 brokers, topic creation, Kafka UI
 docker-compose.hdfs.yml      HDFS: NameNode, 4 DataNodes and an hdfs-client container
 docker-compose.serving.yml   MongoDB for the dashboard
@@ -340,12 +354,11 @@ HDFS paths:
 
 ## Remaining deployment work
 
-1. Validate station matching and gap filling across the complete Silver rebuild.
-2. **Publish Silver and Gold to the team's HDFS cluster,** and point the streaming consumer at it.
+1. **Gold on Silver v1.3:** v1.3 is reconciled on its own lake. Rebuild only the Gold and AQI windows its 7,272 changed readings touch, then rerun the gap-filling check (OpenWeather fills gaps of up to 6 hours) before switching lakes. Station matching is unaffected: the 28 changed locations are outside the Vietnam catalog and the source cross-reference.
+2. **Batch Silver and Gold on HDFS:** the stream archive and the raw staging ([stage_to_hdfs.py](src/batch/stage_to_hdfs.py)) already use HDFS; batch Silver and Gold still write local Parquet.
 3. **Today's hourly curve:** Silver and Gold are rebuilt daily, so the timeline ends at the last run and `latest_readings` holds only one value per station. Either run them more often with `--since`, or have the consumer also write recent readings to MongoDB.
 4. **Scheduling** for the daily Silver run and the station catalog refresh.
-5. **OpenWeather backfill:** OpenWeather's `/air_pollution/history` endpoint (free, hourly, back to November 2020) can fill gaps when its producer was down. OpenAQ gaps are filled by the historical archive.
-6. Recheck the [forecast inputs](docs/forecasting.md) and [station graph](src/graph/station_graph.py) when the historical data changes.
+5. Recheck the [forecast inputs](docs/forecasting.md) and [station graph](src/graph/station_graph.py) when the historical data changes. For Silver v1.3, none of the 28 changed locations is in the forecasting input files.
 
 ## Notes
 
