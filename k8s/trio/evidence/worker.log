@@ -1,0 +1,63 @@
+node/k3d-openaq-trio-agent-0 condition met
+node/k3d-openaq-trio-agent-1 condition met
+node/k3d-openaq-trio-server-0 condition met
+kafka.kafka.strimzi.io/openaq condition met
+before 125734 125569 165 lag=0
+Locust log /tmp/tmp.rV4Qi5fpvl
+NAME                        READY   STATUS    RESTARTS   AGE     IP           NODE                       NOMINATED NODE   READINESS GATES
+validator-574b465c8-5zq9d   1/1     Running   0          3m48s   10.42.1.9    k3d-openaq-trio-agent-0    <none>           <none>
+validator-574b465c8-8np2l   1/1     Running   0          83s     10.42.2.12   k3d-openaq-trio-agent-1    <none>           <none>
+validator-574b465c8-r87rn   1/1     Running   0          43s     10.42.0.7    k3d-openaq-trio-server-0   <none>           <none>
+2026-12-18T13:58:58+07:00
+2026-12-18T13:59:21+07:00
+NAME                       STATUS     ROLES           AGE   VERSION
+k3d-openaq-trio-agent-0    Ready      <none>          14m   v1.34.5+k3s1
+k3d-openaq-trio-agent-1    NotReady   <none>          14m   v1.34.5+k3s1
+k3d-openaq-trio-server-0   Ready      control-plane   14m   v1.34.5+k3s1
+NAME                        READY   STATUS    RESTARTS   AGE     IP           NODE                       NOMINATED NODE   READINESS GATES
+validator-574b465c8-5zq9d   1/1     Running   0          4m12s   10.42.1.9    k3d-openaq-trio-agent-0    <none>           <none>
+validator-574b465c8-8np2l   1/1     Running   0          107s    10.42.2.12   k3d-openaq-trio-agent-1    <none>           <none>
+validator-574b465c8-r87rn   1/1     Running   0          67s     10.42.0.7    k3d-openaq-trio-server-0   <none>           <none>
+while unavailable input=157914 then=183776
+NAME                       STATUS     ROLES           AGE   VERSION
+k3d-openaq-trio-agent-0    Ready      <none>          14m   v1.34.5+k3s1
+k3d-openaq-trio-agent-1    NotReady   <none>          14m   v1.34.5+k3s1
+k3d-openaq-trio-server-0   Ready      control-plane   14m   v1.34.5+k3s1
+NAME                        READY   STATUS        RESTARTS   AGE     IP           NODE                       NOMINATED NODE   READINESS GATES
+validator-574b465c8-5zq9d   1/1     Running       0          4m35s   10.42.1.9    k3d-openaq-trio-agent-0    <none>           <none>
+validator-574b465c8-6tvb8   1/1     Terminating   0          14s     10.42.0.8    k3d-openaq-trio-server-0   <none>           <none>
+validator-574b465c8-8np2l   1/1     Terminating   0          2m10s   10.42.2.12   k3d-openaq-trio-agent-1    <none>           <none>
+validator-574b465c8-r87rn   1/1     Running       0          90s     10.42.0.7    k3d-openaq-trio-server-0   <none>           <none>
+INFO[0001] Starting node 'k3d-openaq-trio-agent-1'      
+node/k3d-openaq-trio-agent-1 condition met
+pod/openaq-dual-0 condition met
+pod/openaq-dual-1 condition met
+pod/openaq-dual-2 condition met
+NAME                       STATUS   ROLES           AGE   VERSION
+k3d-openaq-trio-agent-0    Ready    <none>          15m   v1.34.5+k3s1
+k3d-openaq-trio-agent-1    Ready    <none>          15m   v1.34.5+k3s1
+k3d-openaq-trio-server-0   Ready    control-plane   15m   v1.34.5+k3s1
+2026-12-18T14:00:29+07:00
+bad data malformed_json                                                                         98    350    500    610    880   1000   1000  19000  19000  19000  19000     58
+bad data missing_key                                                                           180    330    470    530    650    930   1100   1100   1100   1100   1100     73
+bad data renamed_field                                                                         160    300    490    530    710    780   1600   1600   1600   1600   1600     47
+kafka    send 100 readings (acks=all)                                                          340    460    570    630    780   1300   3000  22000  30000  30000  30000   1386
+bad data sentinel_-999                                                                         250    320    510    570    730    820    970   1800   1800   1800   1800     56
+bad data unknown_param                                                                         200    480    570    690    920   1700  19000  20000  20000  20000  20000     51
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                            310    440    550    620    780   1200   2200  22000  30000  30000  30000   1908
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+1                  kafka send 100 readings (acks=all): KafkaTimeoutError("Expiring 9 record(s) for TopicPartition(topic='autoscale-in', partition=2): 30000 ms has passed since batch creation")
+1                  kafka send 100 readings (acks=all): KafkaTimeoutError("Expiring 7 record(s) for TopicPartition(topic='autoscale-in', partition=9): 30000 ms has passed since batch creation")
+1                  kafka send 100 readings (acks=all): KafkaTimeoutError("Expiring 12 record(s) for TopicPartition(topic='autoscale-in', partition=7): 30032 ms has passed since batch creation")
+1                  kafka send 100 readings (acks=all): KafkaTimeoutError("Expiring 5 record(s) for TopicPartition(topic='autoscale-in', partition=2): 30041 ms has passed since batch creation")
+1                  kafka send 100 readings (acks=all): KafkaTimeoutError("Expiring 9 record(s) for TopicPartition(topic='autoscale-in', partition=5): 30066 ms has passed since batch creation")
+1                  kafka send 100 readings (acks=all): KafkaTimeoutError("Expiring 3 record(s) for TopicPartition(topic='autoscale-in', partition=11): 30004 ms has passed since batch creation")
+1                  kafka send 100 readings (acks=all): KafkaTimeoutError("Expiring 21 record(s) for TopicPartition(topic='autoscale-in', partition=0): 30069 ms has passed since batch creation")
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+
+command terminated with exit code 1
+input=140656 valid=140427 dlq=229 lag=0 locust_exit=1

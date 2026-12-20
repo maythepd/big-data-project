@@ -10,8 +10,8 @@ from cryptography.exceptions import InvalidSignature, InvalidTag
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 import pytest
 
-LOCAL = Path(__file__).resolve().parents[1] / "k8s/local"
-sys.path.insert(0, str(LOCAL))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts/security"))
 from protected import seal, unseal, verify, verify_file  # noqa: E402
 
 
@@ -33,7 +33,7 @@ def test_backup_roundtrip_and_failure_modes():
 
 
 def test_audit_integrity_and_results():
-    path = LOCAL / "evidence/signed-security-audit.json"
+    path = ROOT / "docs/evidence/kubernetes-single-node/signed-security-audit.json"
     assert verify_file(path) == 15
     receipt = json.loads(path.read_text())
     rows = receipt["events"]

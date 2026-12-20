@@ -10,8 +10,8 @@ apiVersion: v1
 kind: ConfigMap
 metadata: {name: stream-config}
 data:
-  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-  STREAM_TOPIC: air-quality-demo
+  KAFKA_BOOTSTRAP_SERVERS: openaq-kafka-bootstrap:9092
+  STREAM_TOPIC: live-valid
   STREAM_QUERIES: latest
   STREAM_HDFS_ROOT: file:///state/openaq
   STREAM_PROGRESS_LOG: /state/progress.jsonl

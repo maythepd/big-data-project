@@ -1,0 +1,44 @@
+2026-12-18T14:02:15+07:00
+               total        used        free      shared  buff/cache   available
+Mem:           7.5Gi       5.2Gi       308Mi        88Mi       2.3Gi       2.3Gi
+Swap:          2.0Gi       872Mi       1.1Gi
+NAME                       STATUS   ROLES           AGE   VERSION
+k3d-openaq-trio-agent-0    Ready    <none>          17m   v1.34.5+k3s1
+k3d-openaq-trio-agent-1    Ready    <none>          17m   v1.34.5+k3s1
+k3d-openaq-trio-server-0   Ready    control-plane   17m   v1.34.5+k3s1
+NAME                            DESIRED KAFKA REPLICAS   DESIRED ZK REPLICAS   READY   METADATA STATE   WARNINGS
+kafka.kafka.strimzi.io/openaq                                                  True    KRaft            
+
+NAME                                          CLUSTER   PARTITIONS   REPLICATION FACTOR   READY
+kafkatopic.kafka.strimzi.io/air-quality       openaq    3            3                    True
+kafkatopic.kafka.strimzi.io/autoscale-dlq     openaq    3            3                    True
+kafkatopic.kafka.strimzi.io/autoscale-in      openaq    12           3                    True
+kafkatopic.kafka.strimzi.io/autoscale-valid   openaq    12           3                    True
+kafkatopic.kafka.strimzi.io/live-dlq          openaq    3            3                    True
+kafkatopic.kafka.strimzi.io/live-in           openaq    3            3                    True
+kafkatopic.kafka.strimzi.io/live-valid        openaq    3            3                    True
+
+NAME                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-0-openaq-dual-0   Bound    pvc-f454de2f-0d31-49cf-a175-b1eaacfe4d23   5Gi        RWO            local-path     <unset>                 15m
+persistentvolumeclaim/data-0-openaq-dual-1   Bound    pvc-24e5fb29-c0c2-42fe-9d02-3670aefb3268   5Gi        RWO            local-path     <unset>                 15m
+persistentvolumeclaim/data-0-openaq-dual-2   Bound    pvc-41769c42-d56d-467c-a523-0bae78fe28a4   5Gi        RWO            local-path     <unset>                 15m
+persistentvolumeclaim/mongo-data             Bound    pvc-b80732d5-c8a7-4b3b-8870-22c96bf52c92   1Gi        RWO            local-path     <unset>                 10m
+persistentvolumeclaim/stream-state           Bound    pvc-55d039f1-74f2-42dc-a211-9e95a48e51f2   1Gi        RWO            local-path     <unset>                 10m
+NAME                                        READY   STATUS    RESTARTS        AGE   IP           NODE                       NOMINATED NODE   READINESS GATES
+mongo-84d4c56d85-8ctlg                      1/1     Running   0               30s   10.42.2.16   k3d-openaq-trio-agent-1    <none>           <none>
+openaq-dual-0                               1/1     Running   0               15m   10.42.1.5    k3d-openaq-trio-agent-0    <none>           <none>
+openaq-dual-1                               1/1     Running   1 (2m17s ago)   15m   10.42.2.13   k3d-openaq-trio-agent-1    <none>           <none>
+openaq-dual-2                               1/1     Running   0               15m   10.42.0.5    k3d-openaq-trio-server-0   <none>           <none>
+openaq-entity-operator-bc8c4fd69-f9cvh      1/1     Running   1 (2m17s ago)   12m   10.42.2.14   k3d-openaq-trio-agent-1    <none>           <none>
+strimzi-cluster-operator-5c9599bcff-fr2zt   1/1     Running   0               16m   10.42.0.3    k3d-openaq-trio-server-0   <none>           <none>
+NAME                       CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+k3d-openaq-trio-agent-0    159m         0%       1013Mi          54%         
+k3d-openaq-trio-agent-1    198m         1%       1059Mi          57%         
+k3d-openaq-trio-server-0   315m         1%       1781Mi          91%         
+NAME                                        CPU(cores)   MEMORY(bytes)   
+mongo-84d4c56d85-8ctlg                      7m           176Mi           
+openaq-dual-0                               50m          613Mi           
+openaq-dual-1                               82m          507Mi           
+openaq-dual-2                               102m         586Mi           
+openaq-entity-operator-bc8c4fd69-f9cvh      10m          199Mi           
+strimzi-cluster-operator-5c9599bcff-fr2zt   17m          266Mi           

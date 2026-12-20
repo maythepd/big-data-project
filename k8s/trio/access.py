@@ -1,14 +1,41 @@
-"""Provision demo accounts or audit the dashboard's effective access."""
+"""Provision demo accounts, open a Mongo tunnel or audit the dashboard's effective access."""
 import argparse
+import base64
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
+import os
+from pathlib import Path
 import secrets
 import subprocess
 
 from pymongo import MongoClient
 from pymongo.errors import OperationFailure
 
-from smoke import demo_connection, demo_uri, kube
+kube = str(Path(__file__).resolve().with_name("kube.sh"))
+
+
+def demo_uri(port, account):
+    password = base64.b64decode(subprocess.check_output(
+        [kube, "get", "secret", account, "-o", "jsonpath={.data.password}"]
+    )).decode()
+    user, auth = ("airquality", "admin") if account == "demo-mongo" else (account, "airquality")
+    return f"mongodb://{user}:{password}@127.0.0.1:{port}/?authSource={auth}"
+
+
+@contextmanager
+def demo_connection(account="live-reader"):
+    with subprocess.Popen([kube, "port-forward", "--address", "127.0.0.1", "svc/mongo", ":27017"],
+                          stdout=subprocess.PIPE, text=True) as tunnel:
+        try:
+            line = tunnel.stdout.readline()
+            if not line.startswith("Forwarding from 127.0.0.1:"):
+                raise RuntimeError("Mongo port-forward failed")
+            port = int(line.split()[2].split(":")[1])
+            os.environ["MONGODB_URI"] = demo_uri(port, account)
+            yield port
+        finally:
+            tunnel.terminate()
 
 
 def bootstrap(port):
@@ -41,7 +68,7 @@ def audit(port):
         coll = reader.airquality.latest_readings
         row = coll.find_one({}, {"station_id": 1, "_id": 0})
         if not row:
-            raise RuntimeError("Run smoke.py before the audit")
+            raise RuntimeError("Send a Live reading before the audit")
         # Impossible predicate, no upsert, even if the account was misconfigured.
         try:
             coll.update_one({"_id": {"$exists": False}}, {"$set": {"probe": True}})

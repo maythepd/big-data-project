@@ -86,7 +86,7 @@ tiers, month pruning in the cold read, and which months the loader keeps.
     private;
   - the dashboard sidebar now credits all three sources.
 - **Checked:**
-  - Compose uses ignored `.env` files. The [K3d demo](../k8s/local/README.md) generates Mongo Secrets within its namespace;
+  - Compose uses ignored `.env` files. The [K3d demo](../k8s/trio/README.md) generates Mongo Secrets within its namespace;
   - the synthetic access-control test records have no personal identifiers. Check other artifacts separately before release.
   - every Silver row carries `source_block`, `rules_version` and `build_run_id`.
 - **Open:**
