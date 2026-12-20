@@ -31,8 +31,8 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.batch.utils import BUCKET, PREFIX, s3_client
+from src.common.config import LAKE
 
-LAKE = Path.home() / "openaq_lake"
 BRONZE = LAKE / "bronze" / "openaq_archive"
 BRONZE_VERSIONS = LAKE / "bronze" / "openaq_archive_versions"
 COMPACT = LAKE / "near_silver_compact"

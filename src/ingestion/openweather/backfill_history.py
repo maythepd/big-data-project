@@ -16,9 +16,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import requests
 
-from src.common.config import DIM_DIR, require_env
+from src.common.config import DIM_DIR, LAKE, require_env
 
-LAKE = Path.home() / "openaq_lake"
 OUT = LAKE / "bronze" / "openweather_history"
 URL = "https://api.openweathermap.org/data/2.5/air_pollution/history"
 START = datetime(2020, 11, 25, tzinfo=timezone.utc)      # first hour the API returns
