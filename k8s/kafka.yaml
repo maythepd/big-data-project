@@ -1,0 +1,116 @@
+# Kafka on Kubernetes through the Strimzi operator: the same cluster as docker-compose.yml
+# (Kafka 3.9.0 in KRaft mode, 3 nodes that are both controller and broker, replication 3,
+# min.insync.replicas 2), with one broker per node so losing a machine loses one broker only.
+# The operator is installed with Helm first (k8s/README.md).
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaNodePool
+metadata:
+  name: dual
+  labels:
+    strimzi.io/cluster: openaq
+spec:
+  replicas: 3
+  roles: [controller, broker]
+  storage:
+    type: jbod
+    volumes:
+      - id: 0
+        type: persistent-claim
+        size: 5Gi
+        class: local-path         # a disk on the broker's own node; k3s's default, a minikube addon
+        deleteClaim: false        # the data outlives `kubectl delete`, like a named Compose volume
+        kraftMetadata: shared
+  resources:
+    requests: {memory: 768Mi, cpu: 250m}
+    limits: {memory: 1Gi}
+  jvmOptions:
+    -Xms: 512m                    # the heap of docker-compose.yml
+    -Xmx: 512m
+  template:
+    pod:
+      affinity:
+        podAntiAffinity:          # never two brokers on one node
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  strimzi.io/cluster: openaq
+                  strimzi.io/component-type: kafka   # brokers only, not the entity operator
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: Kafka
+metadata:
+  name: openaq
+  annotations:
+    strimzi.io/node-pools: enabled
+    strimzi.io/kraft: enabled
+spec:
+  kafka:
+    version: 3.9.0
+    metadataVersion: 3.9-IV0
+    # clients in the cluster connect to openaq-kafka-bootstrap:9092
+    listeners:
+      - name: plain
+        port: 9092
+        type: internal
+        tls: false
+    config:
+      default.replication.factor: 3
+      min.insync.replicas: 2
+      offsets.topic.replication.factor: 3
+      transaction.state.log.replication.factor: 3
+      transaction.state.log.min.isr: 2
+      auto.create.topics.enable: false
+  entityOperator:
+    topicOperator: {}             # creates the KafkaTopic resources below
+  # Strimzi also makes a PodDisruptionBudget (maxUnavailable 1): a node drain takes one broker at
+  # a time, so 2 in-sync replicas remain and writes with acks=all go on.
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: air-quality
+  labels:
+    strimzi.io/cluster: openaq
+spec:
+  partitions: 3
+  replicas: 3
+  config:
+    min.insync.replicas: 2
+---
+# the autoscaling experiment's topics: 12 partitions = at most 12 busy validator replicas
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: autoscale-in
+  labels:
+    strimzi.io/cluster: openaq
+spec:
+  partitions: 12
+  replicas: 3
+  config:
+    min.insync.replicas: 2
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: autoscale-valid
+  labels:
+    strimzi.io/cluster: openaq
+spec:
+  partitions: 12
+  replicas: 3
+  config:
+    min.insync.replicas: 2
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: autoscale-dlq
+  labels:
+    strimzi.io/cluster: openaq
+spec:
+  partitions: 3
+  replicas: 3
+  config:
+    min.insync.replicas: 2

@@ -1,0 +1,8 @@
+# kubectl apply -k k8s/     (after the Strimzi and KEDA operators: k8s/README.md)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: openaq
+resources:
+  - kafka.yaml
+  - validator.yaml
+  - locust.yaml
