@@ -17,17 +17,17 @@ from src.common.config import MONGO_DB, mongo_uri  # noqa: E402
 VN_OFFSET = timedelta(hours=7)
 POLLUTANTS = ["pm25", "pm10", "o3", "no2", "so2", "co"]
 POLLUTANT_LABEL = {"pm25": "PM2.5", "pm10": "PM10", "o3": "O₃", "no2": "NO₂", "so2": "SO₂", "co": "CO"}
-UNIT_NOTE = "Đơn vị: bụi µg/m³, khí ppm (đơn vị chuẩn của Silver)."
+UNIT_NOTE = "Concentrations are measured in µg/m³ for particles and ppm for gases."
 
 # AQI bands in the standards' official colours
 BANDS = {
-    "vn": [(50, "Tốt", "#00e400"), (100, "Trung bình", "#ffff00"), (150, "Kém", "#ff7e00"),
-           (200, "Xấu", "#ff0000"), (300, "Rất xấu", "#8f3f97"), (10_000, "Nguy hại", "#7e0023")],
+    "vn": [(50, "Good", "#00e400"), (100, "Moderate", "#ffff00"), (150, "Poor", "#ff7e00"),
+           (200, "Unhealthy", "#ff0000"), (300, "Very unhealthy", "#8f3f97"), (10_000, "Hazardous", "#7e0023")],
     "us": [(50, "Good", "#00e400"), (100, "Moderate", "#ffff00"),
            (150, "Unhealthy for sensitive groups", "#ff7e00"), (200, "Unhealthy", "#ff0000"),
            (300, "Very unhealthy", "#8f3f97"), (10_000, "Hazardous", "#7e0023")],
 }
-NO_DATA = ("Không đủ dữ liệu", "#9e9e9e")
+NO_DATA = ("Insufficient data", "#9e9e9e")
 # categorical colours, fixed order
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 NEUTRAL = "#4a6fa5"
@@ -57,7 +57,7 @@ def band_colors(std):
 
 
 def std_state():
-    """(std key, aqi column, main column, label) from the sidebar choice."""
+    """(std key, aqi column, main column, label) from the current AQI selection."""
     std = st.session_state.get("std", "vn")
     return std, f"aqi_{std}", f"aqi_{std}_main", "VN_AQI" if std == "vn" else "US EPA AQI"
 
@@ -100,7 +100,7 @@ def stations():
                          for r in rows])
 
 
-@st.cache_data(ttl=600, show_spinner="Đang đọc AQI ngày của các trạm VN…")
+@st.cache_data(ttl=600, show_spinner="Loading daily AQI for stations in Vietnam…")
 def vn_daily_aqi():
     """Every VN station-day of station_daily_aqi (~14k documents)."""
     df = _flat(list(db().station_daily_aqi.find({})), "date")
@@ -113,7 +113,7 @@ def vn_daily_aqi():
     return df
 
 
-@st.cache_data(ttl=600, show_spinner="Đang đọc AQI giờ của các trạm VN…")
+@st.cache_data(ttl=600, show_spinner="Loading hourly AQI for stations in Vietnam…")
 def vn_hourly_aqi():
     """Every VN station-hour of station_aqi_hourly (~300k documents), in Vietnam time."""
     fields = {"_id": 0, "meta": 1, "hour_utc": 1, "aqi_vn": 1, "aqi_us": 1, "pm25_1h": 1,
@@ -124,7 +124,7 @@ def vn_hourly_aqi():
     return df
 
 
-@st.cache_data(ttl=600, show_spinner="Đang đọc nồng độ ngày của các trạm VN…")
+@st.cache_data(ttl=600, show_spinner="Loading daily concentrations for stations in Vietnam…")
 def vn_daily(parameter):
     # filter by location ids to use the index (meta.is_vn has none)
     ids = [int(i) for i in stations()["location_id"]]
@@ -142,7 +142,7 @@ def collection(name, sort=None):
     return pd.DataFrame(list(cur))
 
 
-@st.cache_data(ttl=3600, show_spinner="Đang đọc toạ độ các location toàn cầu…")
+@st.cache_data(ttl=3600, show_spinner="Loading station coordinates worldwide…")
 def locations():
     rows = db().locations.find({}, {"name": 1, "location": 1, "is_vn": 1})
     return pd.DataFrame([{"location_id": r["_id"], "name": r["name"], "is_vn": r["is_vn"],
@@ -150,7 +150,7 @@ def locations():
                          for r in rows])
 
 
-@st.cache_data(ttl=600, show_spinner="Đang truy vấn station_daily toàn cầu…")
+@st.cache_data(ttl=600, show_spinner="Loading global daily measurements…")
 def world_day(parameter, day):
     rows = db().station_daily.find({"meta.parameter": parameter, "date": as_day(day), "day_valid": True},
                                    {"_id": 0, "meta.location_id": 1, "meta.is_vn": 1, "value_mean": 1,
