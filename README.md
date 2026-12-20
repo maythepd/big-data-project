@@ -355,10 +355,9 @@ HDFS paths:
 ## Remaining deployment work
 
 1. **Gold on Silver v1.3:** v1.3 is reconciled on its own lake. Rebuild only the Gold and AQI windows its 7,272 changed readings touch, then rerun the gap-filling check (OpenWeather fills gaps of up to 6 hours) before switching lakes. Station matching is unaffected: the 28 changed locations are outside the Vietnam catalog and the source cross-reference.
-2. **Batch Silver and Gold on HDFS:** the stream archive and the raw staging ([stage_to_hdfs.py](src/batch/stage_to_hdfs.py)) already use HDFS; batch Silver and Gold still write local Parquet.
-3. **Today's hourly curve:** Silver and Gold are rebuilt daily, so the timeline ends at the last run and `latest_readings` holds only one value per station. Either run them more often with `--since`, or have the consumer also write recent readings to MongoDB.
-4. **Scheduling** for the daily Silver run and the station catalog refresh.
-5. Recheck the [forecast inputs](docs/forecasting.md) and [station graph](src/graph/station_graph.py) when the historical data changes. For Silver v1.3, none of the 28 changed locations is in the forecasting input files.
+2. **Today's hourly curve:** Silver and Gold are rebuilt daily, so the timeline ends at the last run and `latest_readings` holds only one value per station. Either run them more often with `--since`, or have the consumer also write recent readings to MongoDB.
+3. **Scheduling** for the daily Silver run and the station catalog refresh.
+4. Recheck the [forecast inputs](docs/forecasting.md) and [station graph](src/graph/station_graph.py) when the historical data changes. For Silver v1.3, none of the 28 changed locations is in the forecasting input files.
 
 ## Notes
 
